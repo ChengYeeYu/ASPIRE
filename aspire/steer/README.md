@@ -4,7 +4,8 @@ A coding agent builds a library of programs that steer a **frozen** vision-langu
 using what it learns in simulation (LIBERO / LIBERO-PRO). The VLA weights never change; all adaptation lives in the library.
 The design document is `doc/code_as_steering.pdf` (source `doc/code_as_steering.tex`).
 
-This folder is separate from `aspire/sim` (code-as-policies). It reuses the repo's LIBERO-PRO install and the Claude agent setup.
+This branch holds only this folder. The Python environment is a copy of `aspire/sim/.venv-libero` (LIBERO-PRO, robosuite) from a
+checkout of another branch (`setup_env.sh`, `SIM_VENV=...`).
 
 ## Question
 
@@ -137,4 +138,4 @@ still untouched), then an equal-budget LoRA baseline for sample efficiency.
 .venv/bin/python scripts/tables.py && (cd doc && ~/miniconda3/envs/tex/bin/tectonic code_as_steering.tex)
 ```
 
-Safety: generated code runs with full Python access, as in `aspire/sim`; same boundary (see the top-level `CLAUDE.md`).
+Safety: generated code runs with full Python access (see the top-level `CLAUDE.md`).

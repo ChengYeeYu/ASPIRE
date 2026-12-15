@@ -1,41 +1,20 @@
 # Top-Level Agent Guide
 
-> **Claude Code:** Read and follow [`AGENTS.md`](AGENTS.md) first. It is the
-> repository-wide, model-neutral request-routing and safety contract. This file
-> adds workspace guidance for Claude Code; `AGENTS.md` governs when the two
-> overlap.
+> **Claude Code:** Read and follow [`AGENTS.md`](AGENTS.md) first. It is the repository-wide, model-neutral routing and
+> safety contract. This file adds workspace guidance for Claude Code; `AGENTS.md` governs when the two overlap.
 
-This repository is split into a lightweight project root, a simulation
-workspace, and a real-robot workspace.
-
-Use `aspire/sim` as the working root for simulation setup, experiments, configs, scripts, tests, and output inspection. The simulation package lives under `aspire/sim/cap` and imports as `aspire.sim.cap.*`.
-
-For simulation work:
+This branch contains only the Code-as-Steering workspace. Use `aspire/steer` as the working root:
 
 ```bash
-cd aspire/sim
-export ASPIRE_ROOT="$(pwd)"
-export PYTHON_ROOT="$(cd ../.. && pwd)"
+cd aspire/steer
+.venv/bin/python scripts/run_program.py --program none --suite libero_goal_lan --task 7 --episodes 0-4
 ```
 
-Read `aspire/sim/CLAUDE.md` and `aspire/sim/.claude/README.md` before running suite-specific agents. Keep simulator setup details in `aspire/sim/README.md`; the top-level `README.md` should stay a project overview and pointer map.
-
-For real-robot work:
-
-```bash
-cd aspire/real
-```
-
-Read `aspire/real/AGENTS.md` before running or editing YAM workflows. Its skills
-live under `aspire/real/.agents/skills/`; paths and commands in those skills are
-relative to `aspire/real`. Keep real-station procedures separate from the
-simulation docs.
+Core harness files (`steer/`) follow the style rules in [`refactor.txt`](refactor.txt): no run results in core files,
+short comments in ASD-STE100.
 
 ## Generated-Code Security Boundary
 
-ASPIRE executes language-model-generated Python with full import access. Trial
-processes, timeouts, and simulator watchdogs are not a hardened security
-sandbox. Treat generated code as untrusted: keep credentials out of worker
-environments, use an isolated host or container without sensitive mounts,
-restrict network access, and never give generated code physical-hardware access
-without review and the operator controls in `aspire/real/AGENTS.md`.
+Steering programs are language-model-generated Python with full import access. Timeouts and the weight check are not a
+hardened security sandbox. Keep credentials out of worker environments, use an isolated host or container without
+sensitive mounts, and restrict network access.
