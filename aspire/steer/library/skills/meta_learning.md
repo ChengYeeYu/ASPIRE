@@ -44,7 +44,7 @@ sits where another layout's trained bowl was. Showing the policy that layout's r
 chunks (with that layout's wording), then the real scene, sends the reach there; the real scene takes over for the grasp and
 the place: spatial_task 2 2/3 (same wording without the frames 0/3), spatial_task 0 2/2 with layout 1 and 0/16 with the 8 others,
 spatial_task 4 0/6. The right layout is not the best text match (spatial_task 0), so adapt.py v4 screens every recorded layout
-with one episode each (skills.cf_candidates; frames in data/references/reach_frames.npz, spatial only so far).
+with one episode each (skills.cf_candidates; frames in tools/perception/assets/references/reach_frames.npz, spatial only so far).
 
 ## What did not give first successes (E95)
 - Phase-switched composition (pick with skill A's wording, carry/place with skill B's after the lift): the switch is reliable,
@@ -57,5 +57,5 @@ and rare spontaneous successes) elsewhere. Object/destination recombination insi
 
 ## How the library grows
 Every adapted task appends to `skills/experience.jsonl` (scene key, instruction, winning plan, tally, success files) and, with
->= 5 wins, a learned adapter in `weights/adapters/learned/`. Later tasks retrieve stored plans and learned adapters by scene key +
+>= 5 wins, a learned adapter in `tools/adapters/assets/learned/`. Later tasks retrieve stored plans and learned adapters by scene key +
 instruction overlap (skills.candidates `extra`); the same task is excluded when re-measured.

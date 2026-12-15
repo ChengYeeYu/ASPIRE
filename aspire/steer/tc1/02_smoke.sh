@@ -1,8 +1,9 @@
 #!/bin/bash
 ### TC1: steer smoke test = frozen SmolVLA vs one promoted program on a few development episodes (1 GPU) ###
 # Run from the steer checkout:   cd ~/ASPIRE-steer/aspire/steer && sbatch tc1/02_smoke.sh
-# Override:  SUITE=libero_goal_lan TASK=7 EPISODES=0-4 PROGRAM=library/programs/canon_rewrite.py sbatch tc1/02_smoke.sh
-# Expected on libero_goal_lan 7 (held-out reference, library/INDEX.md): frozen 1/30, canon_rewrite 29/30.
+# Override:  SUITE=libero_goal_lan TASK=7 EPISODES=0-4 PROGRAM=library/tools/language/run_canon.py sbatch tc1/02_smoke.sh
+# Expected on libero_goal_lan 7 (held-out reference, library/INDEX.md): frozen 1/30, canon_rewrite (an early
+# version of run_canon) 29/30. run_canon loads Llama-2-7B on a cache miss (tools/language/assets/canon_cache.json).
 #SBATCH --partition=UGGPU-TC1
 #SBATCH --qos=normal
 #SBATCH --nodes=1
@@ -21,7 +22,7 @@ STEER_ROOT="${STEER_ROOT:-$HOME/ASPIRE-steer/aspire/steer}"
 SUITE="${SUITE:-libero_goal_lan}"
 TASK="${TASK:-7}"
 EPISODES="${EPISODES:-0-4}"                       # development episodes only (0-19); 20-49 are held out
-PROGRAM="${PROGRAM:-library/programs/canon_rewrite.py}"
+PROGRAM="${PROGRAM:-library/tools/language/run_canon.py}"
 
 cd "$STEER_ROOT"
 export HF_HOME="$HOME/.cache/huggingface"

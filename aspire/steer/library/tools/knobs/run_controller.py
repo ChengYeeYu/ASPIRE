@@ -19,7 +19,7 @@ from tools.perception import scene
 
 DESCRIPTION = "dest_swap_fb2 + E42 8-knob closed-form interface at expert L0 (x, y, z, rx, ry, rz, grip, speed); the RELEASE is the closed-form gripper knob (E44: dose -1 opens on 100% of holding obs, 0.6 cm side effect; neuron #1855: 22 cm), gated on the hand settling near the tracked goal"
 N_ACTION_STEPS = 10
-LIB = Path(__file__).resolve().parents[1]
+LIB = Path(__file__).resolve().parents[2]
 GAIN = float(os.environ.get("GAIN", "1.0"))
 GATE = os.environ.get("GATE", "hold")
 VX = os.environ.get("VX", "dest_expert0_x8")
@@ -43,7 +43,7 @@ def _twin(suite, task_id):
 
 def setup(ctx):
     base = _twin(ctx.task.suite, ctx.task.task_id)
-    r = np.load(LIB / "data" / "references" / f"{base[0]}__{base[1]}.npz", allow_pickle=False)
+    r = np.load(LIB / "tools" / "perception" / "assets" / "references" / f"{base[0]}__{base[1]}.npz", allow_pickle=False)
     ctx.memory["ref"] = {k: r[k] for k in ("image", "pick", "place")}
     vy = torch.load(LIB / "tools" / "knobs" / "assets" / f"{VY}.pt") if not IFACE else None
     fx = LIB / "tools" / "knobs" / "assets" / f"{VX}.pt"

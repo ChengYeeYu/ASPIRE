@@ -5,7 +5,7 @@
              [--steps 300] [--accum 1] [--lr 1e-4] [--init <adapter>] f1.npz f2.npz ...
 
 --accum 1 = the baseline recipe (lora.train order, batch 1); --accum > 1 = shuffled, batched, cosine lr (wspace.fit_mt).
-Writes <out>.pt (list of (A, B)), <out>.json ({"cfg", ...}) and <out>_program.py (programs/templates/adapter_program.py)."""
+Writes <out>.pt (list of (A, B)), <out>.json ({"cfg", ...}) and <out>_program.py (tools/templates/adapter_program.py)."""
 import argparse
 import json
 import sys
@@ -48,6 +48,6 @@ else:
 torch.save(st, a.out + ".pt")
 json.dump({"cfg": cfg, "steps": a.steps, "accum": a.accum, "lr": a.lr, "files": a.files, "instr": a.instr, "init": a.init},
           open(a.out + ".json", "w"), indent=1)
-tpl = (HERE / "library" / "programs" / "templates" / "adapter_program.py").read_text()
+tpl = (HERE / "library" / "tools" / "templates" / "adapter_program.py").read_text()
 Path(a.out + "_program.py").write_text(tpl.replace("ADAPTER_PATH", str(Path(a.out).resolve())))
 print("saved", a.out)

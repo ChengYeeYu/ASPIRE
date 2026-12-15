@@ -24,8 +24,21 @@ they are in from the camera image. The policy's own SigLIP patch features and VL
 **Caveat (open).** `project` / `backproject` use a fixed camera calibration constant. The operator accepted it provisionally; it
 is still a review item.
 
-Used by: `place_bank*.py`, `dest_swap_kb.py`, `carry_handback4.py`, `cf_reach.py`. Write-ups: [`skills/swap.md`](../../skills/swap.md),
+Used by: `tools/retrieval/run_place_bank.py`, `tools/knobs/run_controller.py`, `run_carry_handback.py`, `cf_reach.py`. Write-ups: [`skills/swap.md`](../../skills/swap.md),
 [`skills/place_memory.md`](../../skills/place_memory.md).
+
+## Run programs
+
+| program | what |
+|---|---|
+| `run_carry_handback.py` | program-carry hybrid: the program carries the object to the tracked goal, then hands back to the VLA (was `carry_handback4`) |
+| `cf_reach.py` (module) | counterfactual-scene reach: show the matching trained layout for the first reach chunks (used by `run_place_bank.py`) |
+
+## Assets
+
+`assets/agentview_H.npy` (camera homography), `assets/references/<suite>__<task>.npz` (reference frames, `make_reference.py`),
+`assets/references/reach_frames.npz` (`record_reach_frames.sh`), `assets/place_keys*.npy` (plate-spot keys),
+`assets/bank_keys.pt` (known-layout keys), `assets/scene_keys.pt` (scene keys of the trained spatial layouts).
 
 ## Sources
 

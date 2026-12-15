@@ -37,6 +37,6 @@ tp.fit(eps, steps=a.steps, protect=tp.protect_examples(lab, pairs), lam=a.lam)
 paths = []
 for C in tp.circuits():
     f = Path(f"{a.out}_L{C.layer}.pt"); C.save(f, instr=a.instr, gate_info=tp.info.get(C.layer)); paths.append(str(f.resolve()))
-tpl = (HERE / "library" / "programs" / "templates" / "circuit_program.py").read_text()
+tpl = (HERE / "library" / "tools" / "templates" / "circuit_program.py").read_text()
 Path(a.out + "_program.py").write_text(tpl.replace("CIRCUIT_LIST", repr(paths)).replace("CIRCUIT_PATHS", ", ".join(paths)))
 print("saved", a.out, tp.n_params())

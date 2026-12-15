@@ -1,4 +1,4 @@
-"""Attach a stored LoRA adapter (library/adapters/<ADAPTER>.pt, trained by tools/train_adapter.py from self-generated
+"""Attach a stored LoRA adapter (tools/adapters/assets/<ADAPTER>.pt, trained by tools/adapters/train_adapter.py from self-generated
 successes) for the episode; the instruction is NOT rewritten. ADAPTER is set by the environment variable STEER_ADAPTER
 (recorded in the trace). Base weights are restored after the episode (adapters are separate modules)."""
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 from steer import lora
 
 DESCRIPTION = "stored LoRA adapter distilled from steering-program successes; original instruction"
-AD = Path(__file__).resolve().parents[1] / "weights" / "adapters"
+AD = Path(__file__).resolve().parent / "assets"
 
 
 def setup(ctx):

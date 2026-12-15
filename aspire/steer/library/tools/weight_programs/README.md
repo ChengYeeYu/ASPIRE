@@ -8,10 +8,10 @@ that switch on only for one task, so old tasks are untouched by design.
 | file | API / CLI | what |
 |---|---|---|
 | `wprog.py` | `Assoc`, `Vec`, `key_for`, `kbar_of`, `save_edit`, `ODD` | instruction-keyed rank-one value edits on the odd (cross-attention) expert layers (E112); one bias vector (E116) |
-| `compile_assoc.py` | CLI `--out --instr --mode demos...` | demos → association or vector edit + a program (`programs/templates/edit_program.py`, `vec_program.py`) |
+| `compile_assoc.py` | CLI `--out --instr --mode demos...` | demos → association or vector edit + a program (`tools/templates/edit_program.py`, `vec_program.py`) |
 | `wcircuit.py` | `Circuit` (`unit`, `ramp`, `attached`, `install`, `save/load`), `const_row` | APPENDED SwiGLU units in any MLP (original units untouched); unit pairs = clipped ramp switch |
 | `taskpath.py` | `TaskPath` (`detect`, `fit(protect=...)`, `protect_examples`, `circuits`, `gate_values`), `build_bank`, `capture_x` | DEDICATED TASK PATH: closed-form gates detect "this instruction in its scene" vs minimal pairs; writes fitted on one demo; protect loss keeps old tasks |
-| `compile_taskpath.py` | CLI | one demo → task-path circuits → program (`programs/templates/circuit_program.py`) |
+| `compile_taskpath.py` | CLI | one demo → task-path circuits → program (`tools/templates/circuit_program.py`) |
 
 Assets (`assets/`): `keys_l90.pt` (instruction keys of the 63 meta-train tasks, for associations), `taskpath_bank_L3_7_11.pt`,
 `taskpath_oldbank_L3_7_11.pt` (negative banks for the task-path gates).
@@ -30,6 +30,13 @@ goal does not beat frozen. Subtracting the proprio direction makes hovering wors
 anchor ~10 cm, not 20 (E121). Associations leak to minimal-pair instructions (top/bottom drawer) unless protected (E125b).
 
 Write-up: [`skills/weight_programs.md`](../../skills/weight_programs.md).
+
+## Run programs
+
+| program | what |
+|---|---|
+| `adapt_taskpath.py` | adaptation entry: one demo → dedicated task path (`scripts/adapt.py --entry library/tools/weight_programs/adapt_taskpath.py`) |
+| `adapt_assoc.py` | adaptation entry: demos → instruction → value association |
 
 ## Sources
 

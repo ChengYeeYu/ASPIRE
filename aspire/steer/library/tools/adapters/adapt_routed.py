@@ -27,6 +27,6 @@ def adapt(env):
     if r.returncode != 0:
         env.log(f"key failed: {r.stderr[-300:]}"); return "none"
     prog = w / "routed_program.py"
-    prog.write_text((LIB / "programs" / "templates" / "routed_program.py").read_text()
+    prog.write_text((LIB / "tools" / "templates" / "routed_program.py").read_text()
                     .replace("ADAPTER_PATH", str(w / "adapter")).replace("KEY_PATH", str(w / "route_key.pt")))
     return str(prog)

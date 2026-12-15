@@ -38,7 +38,7 @@ _CF = {}
 def _cf_frames(name):
     """Agentview frames (per 10-step chunk) of a trained task's frozen run: library/references/reach_frames*.npz."""
     if name not in _CF:
-        ref = Path(__file__).resolve().parents[2] / "data" / "references"
+        ref = Path(__file__).resolve().parents[2] / "tools" / "perception" / "assets" / "references"
         for f in sorted(ref.glob("reach_frames*.npz")):
             d = np.load(f)
             if name in d.files:

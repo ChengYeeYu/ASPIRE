@@ -43,8 +43,8 @@ LIB = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(LIB))
 from tools.retrieval import seqprog, skills  # noqa: E402
 
-EXPERIENCE = LIB / "data" / "experience.jsonl"
-LEARNED = LIB / "weights" / "adapters" / "learned"
+EXPERIENCE = LIB / "tools" / "retrieval" / "assets" / "experience.jsonl"
+LEARNED = LIB / "tools" / "adapters" / "assets" / "learned"
 PY = str(LIB.parent / ".venv" / "bin" / "python")
 STORE = True              # append results to the experience store (scripts/adapt.py runs on meta-train)
 DISTIL = True

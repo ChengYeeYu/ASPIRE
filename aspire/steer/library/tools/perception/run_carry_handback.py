@@ -15,14 +15,14 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.analysis import gates
+from tools.helpers import gates
 from tools.perception import scene
 
 DESCRIPTION = "carry_handback2 + local search: if the VLA does not release within 25 steps after the hand-back, nudge 2 cm and retry"
 OFFSETS = [np.array([0.02, 0, 0]), np.array([-0.02, 0, 0]), np.array([0, 0.02, 0]), np.array([0, -0.02, 0]),
            np.array([0.03, 0.03, 0]), np.array([-0.03, -0.03, 0])]
 N_ACTION_STEPS = 10
-REF = Path(__file__).resolve().parents[1] / "data" / "references"
+REF = Path(__file__).resolve().parent / "assets" / "references"
 STEP = 0.0095            # m per action unit per step (measured)
 
 

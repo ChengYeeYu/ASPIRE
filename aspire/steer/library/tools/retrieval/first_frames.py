@@ -1,6 +1,6 @@
 """Render the first agentview frame (same reset as steer.rollout.run_episode, no policy) of tasks -> npz.
 Usage: first_frames.py out.npz suite:task[,..] ... [--eps 0,1,2]
-Used to build the trained-skill index (library/data/) scene keys. Never run on meta-test tasks."""
+Used to build the trained-skill index (library/tools/retrieval/assets/) scene keys. Never run on meta-test tasks."""
 import sys
 import numpy as np
 from steer.rollout import load_task, make_env, DUMMY_ACTION

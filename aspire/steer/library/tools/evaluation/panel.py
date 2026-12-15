@@ -53,7 +53,9 @@ def frozen(panel=None) -> dict:
 def run(version: str, panel=None, name="panel.json") -> dict:
     panel = PANEL if panel is None else panel
     dest = make_arm(version)
-    auto = dest / "library" / "programs" / "auto.py"
+    # the dispatcher moved: library/auto.py (from 2026-12-15), library/programs/candidates/auto.py (earlier versions)
+    auto = next((dest / "library" / r for r in ("auto.py", "programs/candidates/auto.py", "programs/auto.py")
+                 if (dest / "library" / r).exists()), dest / "library" / "auto.py")
     path = dest / name
     res = json.loads(path.read_text()) if path.exists() else {}
     if not auto.exists():
@@ -63,7 +65,7 @@ def run(version: str, panel=None, name="panel.json") -> dict:
         if key in res:
             continue
         out = subprocess.run([str(dest / ".venv" / "bin" / "python"), "scripts/run_program.py", "--program",
-                              "library/programs/auto.py", "--suite", s, "--task", str(t), "--episodes", EPS],
+                              str(auto.relative_to(dest)), "--suite", s, "--task", str(t), "--episodes", EPS],
                              cwd=dest, capture_output=True, text=True)
         summ = dest / "outputs" / "programs" / "auto" / f"{s}__{t}" / "summary.json"
         res[key] = sum(e["success"] for e in json.loads(summ.read_text())["episodes"]) if summ.exists() else None

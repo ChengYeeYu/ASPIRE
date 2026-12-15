@@ -17,7 +17,7 @@ Diagnosis of the frozen VLA (traces, internals, offline-lab experiments). One fi
 | `programs/v1.py` | | | |
 
 ## Result
-- Best program: `programs/vN.py` → promoted to `library/programs/<name>.py`: yes / no
+- Best program: `programs/vN.py` → flattened into `library/tools/<method>/run_<name>.py`: yes / no
 - Held-out (driver): <k>/30 vs frozen <k>/30, p = <p> (`library/INDEX.md` row)
 
 ## Findings
@@ -29,7 +29,7 @@ What a later run should know. Also copy the general ones into `library/skills/<f
 
 ## Folder
 ```
-programs/   every version tried (v1.py, v2.py, ...); the latest general code goes to library/tools/
+programs/   every version tried (v1.py, v2.py, ...); the latest version goes to library/tools/<method>/ as one file
 lab/        offline-lab scripts of this run (eNNN_*.py)
 weights/    adapters / edits trained in this run (not committed: see experiments/README.md)
 results/    summary.json files of the runs that matter

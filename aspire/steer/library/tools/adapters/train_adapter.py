@@ -2,7 +2,7 @@
 Each training episode is relabelled with the ORIGINAL paraphrase of its task (library/tools/language/assets/lan_instructions.json), so the
 adapter learns paraphrase -> the behaviour the steering program produced. Usage:
   train_adapter.py <name> <where vlm|expert|both> <steps> <npz> [<npz> ...]
-Writes library/weights/adapters/<name>.pt (+ .json with sources and sample efficiency)."""
+Writes library/tools/adapters/assets/<name>.pt (+ .json with sources and sample efficiency)."""
 import os, sys, json, re
 sys.path[:0] = ['library', '.']
 import torch
@@ -27,10 +27,10 @@ ads = [lora.attach(policy, targets=("q_proj", "v_proj"), where=w, rank=8) for w 
 merged = lora.Adapter(slots=[s for a in ads for s in a.slots])
 torch.manual_seed(0)
 losses = lora.train(policy, merged, eps, steps=steps, lr=1e-4, log_every=max(steps // 4, 1))
-lora.save(merged, f"library/weights/adapters/{name}.pt")
+lora.save(merged, f"library/tools/adapters/assets/{name}.pt")
 json.dump({"where": where, "rank": 8, "targets": ["q_proj", "v_proj"], "steps": steps, "episodes": files,
            "n_success_episodes": len(eps), "n_chunks": sum(len(e) for e in eps), "final_loss": sum(losses[-20:]) / 20},
-          open(f"library/weights/adapters/{name}.json", "w"), indent=1)
+          open(f"library/tools/adapters/assets/{name}.json", "w"), indent=1)
 for a in ads:
     lora.detach(policy, a)
 print("saved", name)

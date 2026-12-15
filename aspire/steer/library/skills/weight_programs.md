@@ -8,7 +8,7 @@ Evidence numbers refer to `notes/JOURNAL.md` (session 7) and `notes/lab/e118*.py
 - A unit pair with the same gate row, opposite up rows and gates offset by T is a CLIPPED RAMP: `[silu(a) - silu(a - T)]/T` in
   [0, 1], ~0 for a < -4. A near-constant row of the RMS-normed MLP input (normalised mean direction, CV 3-7%) gives the bias.
 - So a weight program = (WHEN: a gate row written in closed form, e.g. a logistic probe) x (WHAT: a write vector, closed form such
-  as a knob column, or fitted). Loading the units is the whole program (programs/templates/circuit_program.py).
+  as a knob column, or fitted). Loading the units is the whole program (tools/templates/circuit_program.py).
 - Harness note: `ctx.patch(module, 'child', new)` deletes the child on restore (submodules are not in `__dict__`); patch
   `module._modules` instead (`Circuit.install`).
 

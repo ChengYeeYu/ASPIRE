@@ -9,7 +9,7 @@ Read this first on a new task. Each file is a write-up of one area; code lives i
 |---|---|---|---|
 | paraphrased instruction, unknown verb | rewrite into the training dialect, or edit the word inside the network (text unchanged) | `tools/language` | goal_lan 7: 1 → 29/30 both ways; 10/10 spatial_lan promoted |
 | object or plate moved (`*_swap`) | internal knob controller as a teacher → self-distil its successes into an adapter | `tools/knobs`, `tools/adapters` | spatial_swap 2: 0 → 18/30 (controller), 28/30 (adapter) |
-| several swapped layouts, no task id | retrieve the place memory from the policy's own features, switch it on after the lift | `programs/place_bank8.py` | 129/240 over 8 layouts |
+| several swapped layouts, no task id | retrieve the place memory from the policy's own features, switch it on after the lift | `tools/retrieval/run_place_bank.py` | 129/240 over 8 layouts |
 | new task, a trained skill of the scene contains it | retrieve the skill, then distil relabelled with the new wording | `tools/retrieval`, `tools/adapters` | 17/130 → 82/130 |
 | new task with one demo, old tasks must not break | LoRA with the better recipe, **routed** by the VLA's own instruction × scene key | `tools/adapters/router.py` | 33/60, damage 18.7/20 (frozen 19/20) |
 | smallest explained change | instruction-keyed associations or a dedicated task path | `tools/weight_programs` | 27/120 (2,560 numbers); 15/60 (0.012%) |

@@ -22,7 +22,7 @@ executed first 10 steps), `dest_pinv_L{0,4,8}.pt` and `reach_pinv_L0.pt` (E40/E4
 
 - Offline: gain 0.86-1.10 per feature on unseen tasks, cross-talk < 0.1; also in goal scenes (0.85-1.15).
 - Gripper knob `vector(K, grip=-1.5)` = selective release lever: 0.6 cm side effect (single neuron #1855: 22-25 cm).
-- Closed loop, held-out: internal controller `programs/dest_swap_kb.py` (tracked offset → x/y knobs while holding, integral
+- Closed loop, held-out: internal controller `tools/knobs/run_controller.py` (was dest_swap_kb) (tracked offset → x/y knobs while holding, integral
   feedback, gripper-knob release) spatial_swap 2 0 → 18/30. Gating ablations: always-on or fixed-dose 0/30 each.
 - Knobs act in the last 3-5 of the 10 flow-matching steps (E63): lever only at the last 3 steps keeps 15/30.
 
@@ -30,8 +30,18 @@ executed first 10 steps), `dest_pinv_L{0,4,8}.pt` and `reach_pinv_L0.pt` (E40/E4
 descending (proprio anchor, E61, E121): knobs move the plan's end point, not the first executed steps. Use `early_*` knobs
 (executed motion) as a stall breaker.
 
-Used by: `dest_swap_kb.py`, `place_bank*.py`, `swap_bank.py`; teacher for self-distillation (`tools/adapters`).
+Used by: `run_controller.py`, `tools/retrieval/run_place_bank.py`; teacher for self-distillation (`tools/adapters`).
 Write-up: [`skills/action_expert.md`](../../skills/action_expert.md).
+
+## Run programs
+
+| program | what | env |
+|---|---|---|
+| `run_controller.py` | internal controller: tracked plate offset → 8 knobs at expert L0 while holding, integral feedback, release knob (was `dest_swap_kb`) | `GAIN`, `FB`, `IFACE`, `REL_*` |
+
+## Assets
+
+`assets/*.pt`: knob directions and interfaces (`knobs_transport_L0`, `early_transport_L0`, `dest_expert0_*`, ...).
 
 ## Sources
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Evaluate a steering program (or none) on a task: success rate, plus traces with the VLA's internals.
 
-  .venv/bin/python scripts/run_program.py --program library/programs/my.py --suite libero_goal_swap --task 1 --episodes 0-19
+  .venv/bin/python scripts/run_program.py --program library/tools/language/run_canon.py --suite libero_goal_swap --task 1 --episodes 0-19
   .venv/bin/python scripts/run_program.py --program none --suite libero_goal_swap --task 1 --episodes 0-9 --trace
 
 Episodes 0-19 are for development; 20-49 are held out for verification (scripts/verify.py) and refused here unless --heldout.

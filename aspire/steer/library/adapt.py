@@ -1,5 +1,5 @@
 """THE LIBRARY'S ADAPTATION PROCEDURE, v9 (session 7): v8 + ROUTING. Every final adapter is returned as a ROUTED program
-(programs/templates/routed_adapter_program.py): attached only when the VLA's own instruction x scene key (tools/adapters/router.py,
+(tools/templates/routed_adapter_program.py): attached only when the VLA's own instruction x scene key (tools/adapters/router.py,
 VLM L2 language + agentview tokens of the first observation) matches the adapted task (s7_routed: one-demo LoRA 33/60 with damage
 18.7/20 vs always-on 35/60 with damage 5.5/20). NO DEMONSTRATION (env.demos == []): the v4b teachers (retrieved trained skills,
 sequences, counterfactual layouts, experience store) generate the first successes, which are distilled relabelled with the new
@@ -13,7 +13,7 @@ batched recipe (wspace.fit_mt, effective batch 4, lr 1e-3, cosine; offline held-
 
 v7 (E109): one demonstration replayed OPEN-LOOP from the task's other initial states succeeds most of the time (LIBERO's
 initial-state variation is small: 9 7/8, 18 8/8, 36 2/8), so the adaptation first turns the demo into many successful
-trajectories with real observations (adaptation-only data generator programs/templates/replay_program.py), then compiles demos +
+trajectories with real observations (adaptation-only data generator tools/templates/replay_program.py), then compiles demos +
 replays into the adapter; practice/recompile as v6b. v6 below.
 
 scripts/adapt.py calls adapt(env) once per NEW task and evaluates the returned program on unseen initial states against the
@@ -91,7 +91,7 @@ def _route(env, adapter_base: str, files=None) -> str:
         return None
     env.log(f"v9: {r.stdout.strip()[-400:]}")
     prog = env.workdir / "routed_program.py"
-    prog.write_text((LIB / "programs" / "templates" / "routed_adapter_program.py").read_text()
+    prog.write_text((LIB / "tools" / "templates" / "routed_adapter_program.py").read_text()
                     .replace("ADAPTER_PATH", str(Path(adapter_base).resolve())).replace("KEY_PATH", str(key.resolve())))
     return str(prog)
 
@@ -115,7 +115,7 @@ def _teacher(env):
     (out.with_suffix(".pt")).write_bytes(src.with_suffix(".pt").read_bytes())
     out.with_suffix(".json").write_text(json.dumps({"cfg": {"rank": meta["rank"], "targets": meta["targets"],
                                                             "where": meta["where"], "which": None}, "from": str(src)}))
-    tpl = (LIB / "programs" / "templates" / "adapter_program.py").read_text()
+    tpl = (LIB / "tools" / "templates" / "adapter_program.py").read_text()
     prog = env.workdir / "teacher_adapter_program.py"
     prog.write_text(tpl.replace("ADAPTER_PATH", str(out.resolve())))
     env.log(f"v6: teacher distilled adapter {src.name} ({rec.get('successes')}/{rec.get('trials')} plan wins)")
@@ -130,7 +130,7 @@ def adapt(env):
         return _teacher(env)
     # v7: replay the demonstrations from initial states 0..REPLAY_EPS-1 (cycling over demos) to multiply them
     rep_wins, nxt_ep = [], 0
-    tpl = (LIB / "programs" / "templates" / "replay_program.py").read_text()
+    tpl = (LIB / "tools" / "templates" / "replay_program.py").read_text()
     n_rep = min(REPLAY_EPS, env.budget)
     for i, d in enumerate(demos):
         eps = list(range(i, n_rep, len(demos)))

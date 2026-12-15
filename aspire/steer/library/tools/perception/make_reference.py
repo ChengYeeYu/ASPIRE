@@ -1,7 +1,7 @@
 """Build a trained-layout reference for the virtual-frame program from the frozen policy's OWN successful episodes of a trained
 suite task (run_program --program none --save-obs --trace): first agentview frame, pick point (eef when the gripper first
 closes), place point (eef when it first reopens after holding >= 10 steps), and the pick object's footprint mask.
-Usage: make_reference.py <suite> <task>  ->  library/data/references/<suite>__<task>.npz   (no simulator internals involved)"""
+Usage: make_reference.py <suite> <task>  ->  library/tools/perception/assets/references/<suite>__<task>.npz   (no simulator internals involved)"""
 import sys, glob, json
 import numpy as np
 sys.path[:0] = ['library']
@@ -35,6 +35,6 @@ if not good: sys.exit("no usable episode")
 f, img, pick, place, fp = good[0]
 if fp is None: fp = np.zeros(img.shape[:2], bool)
 picks = np.array([o[2] for o in good]); places = np.array([o[3] for o in good if o[3] is not None])
-np.savez_compressed(f"library/data/references/{suite}__{task}.npz", image=img, footprint=fp, pick=picks.mean(0),
+np.savez_compressed(f"library/tools/perception/assets/references/{suite}__{task}.npz", image=img, footprint=fp, pick=picks.mean(0),
                     place=places.mean(0) if len(places) else np.full(3, np.nan), source=f, n=len(good))
 print("saved", len(good), "episodes; pick", np.round(picks.mean(0), 3), "place", np.round(places.mean(0), 3) if len(places) else None)

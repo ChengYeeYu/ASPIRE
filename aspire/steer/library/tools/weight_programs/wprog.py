@@ -11,7 +11,7 @@ u only, ~30 s) or from a predictor (meta-learning, E113).
   keys = build_keys(policy, lab, tasks)                    # {'C', 'kbar', 'ltok'} over LIBERO-90 demos, once (~2 min)
   a = Assoc(policy, key_for(keys, kbar_of(policy, lab, obs, instr), mode='lang'))
   a.fit(policy, episodes)                                  # u from demos
-  save_edit(a, path)                                       # -> programs/templates/edit_program.py (internal-only program)
+  save_edit(a, path)                                       # -> tools/templates/edit_program.py (internal-only program)
 """
 from __future__ import annotations
 
@@ -126,7 +126,7 @@ class Assoc:
 
 
 def save_edit(a: Assoc | dict, path, **meta) -> None:
-    """Write the association as an edit spec for programs/templates/edit_program.py."""
+    """Write the association as an edit spec for tools/templates/edit_program.py."""
     st = a.state() if isinstance(a, Assoc) else a
     edits = [{"where": "expert", "layer": int(L), "param": "self_attn.v_proj.weight", "U": st["u"][L].float()[:, None],
               "V": st["k"][L].float()[:, None]} for L in st["u"]]

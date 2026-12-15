@@ -6,7 +6,7 @@
 1. Diagnose (seconds, offline): `tools.analysis.analysis.tokens(x)` and the dialect (`canon.Dialect((trained suite, task))`, twin
    excluded). Unknown words in verb slots, possessives, missing articles, unseen n-grams = the failure (E02, E25).
 2. Pure SUBSTITUTION paraphrase (same structure, one unknown word, e.g. 'switch on the stove', 'place the bowl on the stove'):
-   - in-network: `programs/candidates/lexfacts.py (archived)` if a stored fact covers the word (weights/edits/facts.json; transfer, no
+   - in-network: `programs/candidates/lexfacts.py (archived)` if a stored fact covers the word (tools/language/assets/edits/facts.json; transfer, no
      data needed), else `lexedit_live.py` (fits a layer-1 edit on the first observation). Evidence: goal_lan 7 held-out 29/30;
      goal_lan 1/2/4/9 19/20, 19/20, 17/20, 17/20 dev.
    - text: `canon_v5.py` / `canon_v7.py` works equally (goal_lan 7 29/30).
@@ -32,7 +32,7 @@
 2. Internal teacher: `dest_swap_kb.py` (tracked offset -> E42 knobs while holding, feedback; the VLA performs every action).
    spatial_swap 2: 18/30. Run it with `--save-obs` on ALL development episodes 0-19 (dev success 10-50% on swap 2/4/5).
 3. Self-distil: `KEEP_LABEL=1 .venv/bin/python library/tools/adapters/train_adapter.py <name> expert 300 <successful npz...>` (rank-8 expert q/v, ~25 s). Use it alone
-   (`programs/adapter.py` with STEER_ADAPTER, or a named copy like kbdistil_swap2.py). 6 successes: spatial_swap 2 28/30;
+   (`tools/adapters/run_adapter.py` with STEER_ADAPTER, or a named copy like kbdistil_swap2.py). 6 successes: spatial_swap 2 28/30;
    10: swap 5 13/30. Do NOT distil program-carry hybrids (E57: foreign actions, 1/10).
 4. If the student hovers above the target: add the descend assist (`adapter_ra.py ASSIST=descend PLANCHECK=0`: z knob when the hand
    stalls after the transport). spatial_swap 4: 10/30. LIBERO succeeds on CONTACT of the held object (E54): no release needed.
@@ -74,7 +74,7 @@ Screen 5-10 dev episodes -> confirm on 20 -> VERIFY file (held-out 20-49). Two s
 
 ## Applying the library to a NEW suite (e.g. the reserved transfer suites, run by the operator)
 1. `*_lan`: `.venv/bin/python library/tools/language/precompute_canon.py <suite>` (ONE process; fills the canon cache with Llama-2-7B),
-   then run `programs/auto.py` (dispatches to canon_v13). For substitution-only paraphrases the in-network
+   then run `auto.py` (dispatches to canon_v13). For substitution-only paraphrases the in-network
    alternatives are `lexedit_live.py` / `lexfacts.py` (same cache).
 2. `*_swap`: build references first: frozen runs of the TRAINED suite with `--save-obs --trace` (e.g. eps 0-2 per task), then
    `library/tools/perception/make_reference.py <trained suite> <task>` (+ the `_frames.npy` of the first frames for voting), then run
@@ -89,7 +89,7 @@ Screen 5-10 dev episodes -> confirm on 20 -> VERIFY file (held-out 20-49). Two s
    place_bank5 lever-only path) -> collect its few successes (--save-obs) -> tools/adapters/train_adapter.py -> add as the spot's place memory
    -> iterate 2-3 rounds with the student's own successes (spot B: 3 -> 13 -> 39 successes, swap 9 held-out 9 -> 16 -> 19/30).
 3. Known layout: lever toward its stored success point (place_bank6), not toward the plate centre.
-4. Check the PICK first (tools/analysis/tracesum.py: gripper q stays ~0.002 when holding; < 0.0012 = closed on air): swaps 1/3/6 and
+4. Check the PICK first (tools/helpers/tracesum.py: gripper q stays ~0.002 when holding; < 0.0012 = closed on air): swaps 1/3/6 and
    goal_swap 8 fail there, and no place entry helps.
 
 ## A NEW task (session 5: *_task suites, LIBERO-90) -> library/adapt.py

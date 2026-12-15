@@ -7,12 +7,12 @@ half of "turn on the stove and put the moka pot on it"). Running that skill succ
 
 | file | API | what |
 |---|---|---|
-| `skills.py` | `scene_key(frame)`, `SkillIndex()` | 24×24 key of the first frame; index of the 40 trained instructions (`data/trained_first_frames.npz`) |
+| `skills.py` | `scene_key(frame)`, `SkillIndex()` | 24×24 key of the first frame; index of the 40 trained instructions (`tools/retrieval/assets/trained_first_frames.npz`) |
 | | `candidates(instr, key, index, extra)` | ranked plans: in-scene trained skills by goal-word coverage, pairs as sequences, experience-store plans |
 | | `cf_candidates(instr, key, index)` | counterfactual-layout arms: another layout's wording + its recorded frames for the first 6 chunks |
 | | `normalise`, `prune_oov` | dialect rules ('pick the' → 'pick up the'; drop an unknown modifier) |
 | `seqprog.py` | `make(plan, adapters)`, `make_mux(plans, adapters)`, `write_program`, `write_mux` | skill-plan programs (a list of sub-instructions with switch rules); mux = one simulator process screens several plans |
-| `skill_retrieval.py` | `adapt(env)` | the v4b procedure: retrieve → screen by successive halving → distil ≥ 5 wins → store in `data/experience.jsonl` |
+| `skill_retrieval.py` | `adapt(env)` | the v4b procedure: retrieve → screen by successive halving → distil ≥ 5 wins → store in `tools/retrieval/assets/experience.jsonl` |
 
 `library/adapt.py` (v9) uses `skill_retrieval` to generate teacher successes when no demonstration exists.
 
@@ -26,6 +26,17 @@ half of "turn on the stove and put the moka pot on it"). Running that skill succ
 so retrieval now only generates data for `tools/adapters`. Tasks no trained skill contains (frying pan, red mug) stay at frozen.
 
 Write-up: [`skills/meta_learning.md`](../../skills/meta_learning.md).
+
+## Run programs
+
+| program | what | env |
+|---|---|---|
+| `run_place_bank.py` | the general swap entry, flattened place_bank v1–v8 (old versions: `experiments/2026-10-31_s4_place-memory/programs/`) | `BANK_MODE`, `KNOWN`, `MIN_SCORE`, `CF`, ... (see file) |
+| `run_compose.py` | paraphrase × swapped layout: `run_canon` + `run_place_bank` | `COMPOSE_MODE` |
+
+## Assets
+
+`assets/experience.jsonl` (experience store of `skill_retrieval.py`), `assets/trained_first_frames.npz` (skill index frames).
 
 ## Sources
 

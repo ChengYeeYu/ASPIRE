@@ -8,7 +8,7 @@ alone, often better than the teacher. Routing switches the adapter on only for i
 | file | API / CLI | what |
 |---|---|---|
 | `distil.py` | `python library/tools/adapters/distil.py --out NAME [--instr NEW] ep.npz ...` | rank-8 LoRA on expert q/v (300 steps) from successful episodes, optionally **relabelled** with a new instruction |
-| `compile.py` | `python library/tools/adapters/compile.py --out DIR [--instr] [--steps --lr --accum --rank --targets] ep.npz ...` | episodes (demos and/or successes) → adapter + an internal-only program (from `programs/templates/adapter_program.py`) |
+| `compile.py` | `python library/tools/adapters/compile.py --out DIR [--instr] [--steps --lr --accum --rank --targets] ep.npz ...` | episodes (demos and/or successes) → adapter + an internal-only program (from `tools/templates/adapter_program.py`) |
 | `wspace.py` | `fit`, `fit_mt`, `score`, `demos`, `attach/attached` | the better training recipe (shuffled batches of 4, lr 1e-3, cosine): the baseline recipe underfits (E110) |
 | `router.py` | `key(policy, obs, instr)`, `match(k, ref)` | the VLA's own instruction × scene key (VLM L2 language + agentview tokens of the first observation); attach only above threshold |
 | `compile_route_key.py` | CLI | stored key + thresholds for a routed adapter (hard negatives = most similar library instructions) |
@@ -17,10 +17,10 @@ LoRA attach / train / detach itself lives in the harness: `steer/lora.py` (and `
 
 ## Recipe (self-distillation)
 
-1. Run an internal teacher (e.g. `programs/dest_swap_kb.py`) with `--save-obs` on development episodes.
+1. Run an internal teacher (e.g. `tools/knobs/run_controller.py` (was dest_swap_kb)) with `--save-obs` on development episodes.
 2. Distil its successes: `distil.py` (or `compile.py`). Every training action must be the VLA's own: program-written trajectories
    distil badly (hybrid data 2/10 vs 9/10, E57/E68).
-3. Attach the adapter alone (`programs/adapter.py`, `STEER_ADAPTER=<name>`, 10-step replanning), optionally routed.
+3. Attach the adapter alone (`tools/adapters/run_adapter.py`, `STEER_ADAPTER=<name>`, 10-step replanning), optionally routed.
 4. Iterate: pool the student's own successes and distil again (plateaus after 2-3 rounds).
 
 ## Evidence (held-out)
@@ -35,8 +35,20 @@ LoRA attach / train / detach itself lives in the harness: `steer/lora.py` (and `
 **Limits.** Adapters memorise the destination per instruction (E52) and do not transfer across layouts unless switched on after
 the lift (`skills/place_memory.md`). Summing two adapters' deltas overshoots (1/10).
 
-Used by: `adapt.py`, `programs/adapt/adapt_routed.py`, `programs/adapter.py`, `kbdistil_swap2.py`, place memories in `place_bank*.py`.
+Used by: `adapt.py`, `tools/adapters/adapt_routed.py`, `run_adapter.py`, place memories in `tools/retrieval/run_place_bank.py`.
 Write-ups: [`skills/action_expert.md`](../../skills/action_expert.md), [`skills/meta_learning.md`](../../skills/meta_learning.md).
+
+## Run programs
+
+| program | what | env |
+|---|---|---|
+| `run_adapter.py` | attach a stored adapter from `assets/` (e.g. `kbdistil_swap2_expert`: spatial_swap 2 held-out 28/30) | `STEER_ADAPTER` |
+| `adapt_routed.py` | adaptation entry: routed LoRA (`scripts/adapt.py --entry library/tools/adapters/adapt_routed.py`) | — |
+
+## Assets
+
+`assets/kbdistil_*_expert.{pt,json}` (self-distilled known-layout adapters), `assets/pm*.{pt,json}` (place memories per plate
+spot), `assets/learned/` (adapters stored by `skill_retrieval.py`), `assets/registry.json`.
 
 ## Sources
 

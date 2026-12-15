@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-SKILLS = ROOT / "data"
+SKILLS = ROOT / "tools" / "retrieval" / "assets"
 
 
 def scene_key(frame: np.ndarray, size: int = 24) -> np.ndarray:
@@ -154,7 +154,7 @@ def prune_oov(instr: str, index: "SkillIndex") -> str:
 def cf_available() -> set:
     """Trained tasks with recorded per-chunk agentview frames (library/references/reach_frames*.npz)."""
     out = set()
-    for f in sorted((ROOT / "data" / "references").glob("reach_frames*.npz")):
+    for f in sorted((ROOT / "tools" / "perception" / "assets" / "references").glob("reach_frames*.npz")):
         out |= set(np.load(f).files)
     return out
 

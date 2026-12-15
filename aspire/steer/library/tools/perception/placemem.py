@@ -1,5 +1,5 @@
 """Place memories (session 4, skills/place_memory.md): task-free retrieval of where the destination is and which stored
-layout adapter applies, from the policy's own activations. Used by programs/place_bank*.py.
+layout adapter applies, from the policy's own activations. Used by tools/retrieval/run_place_bank.py and tools/perception/cf_reach.py.
 
   F = scene.patch_features(ctx.vla, obs["agentview_image"])        # the policy's SigLIP patch features (32, 32, 768)
   plate_scores(F, keys)      -> {memory: cosine} at each stored plate pixel (E73b: 82/82 frames right)

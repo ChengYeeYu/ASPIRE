@@ -21,15 +21,28 @@ Assets (`assets/`): `trained_instructions.json`, `lan_instructions.json` (instru
 
 - `canon` (programs `canon_v5…v16`): goal_lan 7 1 → 29/30, goal_lan 0 11 → 26/30, all 10 spatial_lan tasks promoted (mostly
   0 → 19-27/30). Dev set: v5 20/24 exact.
-- `lexedit` (program `lexedit_live.py`, fitted live on the first observation): goal_lan 7 1 → 29/30, goal_lan 9 15 → 26/30.
-- in-network token deletion with stored facts (`lexfacts_mask.py`): goal_lan 8 0 → 25/30.
+- `lexedit` (program `run_lexedit.py`, was lexedit_live, fitted live on the first observation): goal_lan 7 1 → 29/30, goal_lan 9 15 → 26/30.
+- in-network token deletion with stored facts (`run_lexfacts.py`, was lexfacts_mask): goal_lan 8 0 → 25/30.
 
 **Limits.** Verbs only the twin task uses cannot be produced (goal_lan 5). Structural paraphrases (insertions, reorderings)
 defeat `lexedit` (spatial_lan 1/5, goal_lan 0). Multi-layer edits do not beat layer 1 alone (E31). The verb correction is dense
 (>256 neurons, E19): single-neuron pushes cannot write a word.
 
-Used by: `programs/canon_v16.py` (via `auto.py`), `lexedit_live.py`, `lexfacts_mask.py`, `compose_lan_bank.py`.
+Used by: `run_canon.py` (via `auto.py`), `run_lexedit.py`, `run_lexfacts.py`, `tools/retrieval/run_compose.py`.
 Write-up: [`skills/language.md`](../../skills/language.md).
+
+## Run programs
+
+| program | what | env |
+|---|---|---|
+| `run_canon.py` | canon rewrite, flattened v12–v16 (old versions: `experiments/2026-10-26_s1_language-and-swap/programs/`) | — |
+| `run_lexedit.py` | layer-1 lexical edit fitted live on the first observation (text unchanged) | `LEX_LAYER` |
+| `run_lexfacts.py` | stored word facts + pad deletion in the network (text unchanged) | — |
+
+## Assets
+
+`assets/canon_cache.json` (Llama rewrite cache), `trained_instructions.json`, `lan_instructions.json`, `canon_devset.json`;
+`assets/edits/` (`facts.json` + rank-k edits `*.pt`, loaded by `run_lexfacts.py`).
 
 ## Sources
 
