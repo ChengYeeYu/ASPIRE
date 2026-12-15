@@ -14,11 +14,11 @@ import torch
 
 from steer import lora
 from steer.hooks import layers
-from steerlib import knobs
+from tools.knobs import knobs
 
 DESCRIPTION = "AdapterBank of self-distilled swap adapters, retrieved per episode from VLM-L2 image-token activations (trained layouts -> no adapter) + descend assist"
 N_ACTION_STEPS = 10
-AD = Path(__file__).resolve().parents[2] / "adapters"
+AD = Path(__file__).resolve().parents[1] / "weights" / "adapters"
 MIN_MARGIN = float(os.environ.get("MIN_MARGIN", "0.0"))
 ASSIST = os.environ.get("ASSIST", "descend")
 

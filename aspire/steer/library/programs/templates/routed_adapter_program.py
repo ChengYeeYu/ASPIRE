@@ -1,5 +1,5 @@
 """Generated ROUTED ADAPTER program (session 7, adapt.py v9): the compiled LoRA ADAPTER_PATH (compile.py {'cfg'} or selfimit
-format) is attached for the episode only if the VLA's own instruction x scene key of the first observation (steerlib/router.py)
+format) is attached for the episode only if the VLA's own instruction x scene key of the first observation (tools/adapters/router.py)
 matches the stored key (cos_lang >= TL and cos_scene >= TS); otherwise the frozen VLA runs. Weights/activations only."""
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 
 from steer import lora
-from steerlib import router
+from tools.adapters import router
 
 AD = Path("ADAPTER_PATH")
 KEY = torch.load("KEY_PATH")

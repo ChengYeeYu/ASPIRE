@@ -1,5 +1,5 @@
 """Generated ROUTED-ADAPTER program (session 7): the one-demo adapter ADAPTER_PATH is attached for the episode only if the VLA's own
-instruction-in-scene key (steerlib/router.py) of the first observation matches the stored key (cos_lang >= TL and cos_scene >= TS);
+instruction-in-scene key (tools/adapters/router.py) of the first observation matches the stored key (cos_lang >= TL and cos_scene >= TS);
 otherwise the episode runs on the frozen VLA. Weights/activations only."""
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 
 from steer import lora
-from steerlib import router
+from tools.adapters import router
 
 AD = Path("ADAPTER_PATH")
 KEY = torch.load("KEY_PATH")

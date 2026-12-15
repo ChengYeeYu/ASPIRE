@@ -15,11 +15,11 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from steerlib import scene
+from tools.perception import scene
 
 DESCRIPTION = "dest_swap_fb2 + E42 8-knob closed-form interface at expert L0 (x, y, z, rx, ry, rz, grip, speed); the RELEASE is the closed-form gripper knob (E44: dose -1 opens on 100% of holding obs, 0.6 cm side effect; neuron #1855: 22 cm), gated on the hand settling near the tracked goal"
 N_ACTION_STEPS = 10
-LIB = Path(__file__).resolve().parents[2]
+LIB = Path(__file__).resolve().parents[1]
 GAIN = float(os.environ.get("GAIN", "1.0"))
 GATE = os.environ.get("GATE", "hold")
 VX = os.environ.get("VX", "dest_expert0_x8")
@@ -43,16 +43,16 @@ def _twin(suite, task_id):
 
 def setup(ctx):
     base = _twin(ctx.task.suite, ctx.task.task_id)
-    r = np.load(LIB / "references" / f"{base[0]}__{base[1]}.npz", allow_pickle=False)
+    r = np.load(LIB / "data" / "references" / f"{base[0]}__{base[1]}.npz", allow_pickle=False)
     ctx.memory["ref"] = {k: r[k] for k in ("image", "pick", "place")}
-    vy = torch.load(LIB / "directions" / f"{VY}.pt") if not IFACE else None
-    fx = LIB / "directions" / f"{VX}.pt"
+    vy = torch.load(LIB / "tools" / "knobs" / "assets" / f"{VY}.pt") if not IFACE else None
+    fx = LIB / "tools" / "knobs" / "assets" / f"{VX}.pt"
     if not IFACE:
         vx = torch.load(fx) if fx.exists() else {"v": torch.zeros_like(vy["v"]), "D": [0.08, 0, 0], "layer": vy["layer"]}
         assert vx["layer"] == vy["layer"]
     st = ctx.memory
     if IFACE:
-        f = torch.load(LIB / "directions" / f"{IFACE}.pt")
+        f = torch.load(LIB / "tools" / "knobs" / "assets" / f"{IFACE}.pt")
         st["M"] = (f["M"] if "M" in f else f["P"]).float()
         vx = vy = {"v": torch.zeros(st["M"].shape[0]), "D": [0.08, 0.08, 0], "layer": f["layer"]}
     st.update(vec=None, hold=0, z0=None, released=None,

@@ -7,7 +7,7 @@ Otherwise identical to v14 (normalize -> v7 rewrite -> frame-fill fallback -> di
 import importlib.util
 from pathlib import Path
 
-from steerlib import canon
+from tools.language import canon
 
 DESCRIPTION = "canon v15: v14 with the noun-after-'and' fallback fix + determiner repetition in coordinated noun phrases"
 _spec = importlib.util.spec_from_file_location("canon_v14_base", Path(__file__).with_name("canon_v14.py"))

@@ -1,8 +1,8 @@
 """canon v7 rewrite, with a frame-retrieval fallback (v12): if the rewrite still has a word in a verb slot that the trained
 dialect never uses as a verb (canon failed to translate the verb, e.g. 'lift'), use the best dialect FRAME filled in order with
-the paraphrase's own content words (steerlib.canon.frame_fill: completions from the same suite, ranked by Llama equivalence +
+the paraphrase's own content words (tools.language.canon.frame_fill: completions from the same suite, ranked by Llama equivalence +
 4 x unseen-n-gram prior, as canon v7). Twin excluded. Dev: spatial_lan 7 7/10 (frozen 0/10) with the first fill version."""
-from steerlib import canon
+from tools.language import canon
 
 DESCRIPTION = "canon v7 + dialect frame-fill fallback when a verb stays untranslated"
 

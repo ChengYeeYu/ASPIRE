@@ -8,20 +8,21 @@ barely from the image) and steering the state or the probe direction does not mo
 picked bowl stays in place and only the plate moves, so the VLA grasp is right and only the destination must be supplied.
 - reference: library/references/<trained suite>__<task>.npz (frozen policy's own successful trained-suite episodes);
 - perception: the policy's SigLIP patch features, feature-template tracking of the region around the projected reference
-  place point (steerlib.scene.region/track), back-projected with the agentview camera model at the reference place height;
+  place point (tools.perception.scene.region/track), back-projected with the agentview camera model at the reference place height;
 - control: proportional steps toward (x, y) at the current height, then descend to the reference place height, open.
 """
 from pathlib import Path
 
 import numpy as np
 
-from steerlib import gates, scene
+from tools.analysis import gates
+from tools.perception import scene
 
 DESCRIPTION = "carry_handback2 + local search: if the VLA does not release within 25 steps after the hand-back, nudge 2 cm and retry"
 OFFSETS = [np.array([0.02, 0, 0]), np.array([-0.02, 0, 0]), np.array([0, 0.02, 0]), np.array([0, -0.02, 0]),
            np.array([0.03, 0.03, 0]), np.array([-0.03, -0.03, 0])]
 N_ACTION_STEPS = 10
-REF = Path(__file__).resolve().parents[2] / "references"
+REF = Path(__file__).resolve().parents[1] / "data" / "references"
 STEP = 0.0095            # m per action unit per step (measured)
 
 

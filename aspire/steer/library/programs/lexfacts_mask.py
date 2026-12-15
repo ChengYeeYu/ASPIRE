@@ -11,10 +11,11 @@ from pathlib import Path
 
 import torch
 
-from steerlib import analysis as A, canon
+from tools.analysis import analysis as A
+from tools.language import canon
 
 DESCRIPTION = "stored lexical weight edits + attention-mask deletion of out-of-dialect multi-word preposition parts"
-EDITS = Path(__file__).resolve().parents[2] / "edits"
+EDITS = Path(__file__).resolve().parents[1] / "weights" / "edits"
 MULTI = [((" on", " top", " of"), 2)]          # pattern, number of trailing tokens to delete before ' the X'
 
 

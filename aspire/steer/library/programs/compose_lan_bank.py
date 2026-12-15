@@ -1,5 +1,5 @@
 """COMPOSITION OF TWO GENERAL ENTRIES on an unseen combination (paper target 3, session 4): a swapped layout (*_swap T) given the
-PARAPHRASED instruction of the same task (spatial_lan T, notes/lab/lan_instructions.json). Entries combined, both task-free:
+PARAPHRASED instruction of the same task (spatial_lan T, tools/language/assets/lan_instructions.json). Entries combined, both task-free:
   language: canon_v16 rewrite (general rule, twin excluded)
   layout:   place_bank2 (retrieval from the policy's own activations: known adapter / phase-gated place memory + lever)
 On spatial_swap 8 neither the layout (no entry trained on it) nor the paraphrase x layout pairing was ever used.
@@ -10,19 +10,19 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LIB = HERE.parents[1]
+LIB = HERE.parent
 MODE = os.environ.get("MODE", "canon_bank")
 DESCRIPTION = f"composition: paraphrase x swapped layout with canon_v16 + place_bank2, mode {MODE}"
 N_ACTION_STEPS = 10
 def _mod(name):
     s = importlib.util.spec_from_file_location(f"{name}_cb", HERE / f"{name}.py"); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 V = _mod("canon_v16")
-B = _mod("place_bank2") if MODE.endswith("bank") else None
+B = _mod(os.environ.get("BANK", "place_bank2")) if MODE.endswith("bank") else None
 
 
 def setup(ctx):
     base = ctx.task.suite.replace("_swap", "")
-    para = json.loads((LIB / "notes" / "lab" / "lan_instructions.json").read_text())[base + "_lan"][ctx.task.task_id]
+    para = json.loads((LIB / "tools" / "language" / "assets" / "lan_instructions.json").read_text())[base + "_lan"][ctx.task.task_id]
     ctx.instruction = para
     if MODE.startswith("canon"):
         ctx.instruction = V.rewrite(para, (base, ctx.task.task_id), ctx.log)

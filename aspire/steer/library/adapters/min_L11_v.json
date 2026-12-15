@@ -1,1 +1,0 @@
-{"where": "expert", "rank": 8, "targets": ["v_proj"], "which": [11], "steps": 300, "n_success_episodes": 6, "n_chunks": 92, "source": "E69 minimal adapter from the kbdistil_swap2 data"}

@@ -22,17 +22,19 @@ import torch
 
 from steer import lora
 from steer.hooks import layers
-from steerlib import knobs, scene
+from tools.knobs import knobs
+from tools.perception import scene
 
 DESCRIPTION = "place-memory bank: plate location from the policy's own vision features -> known-layout adapter or phase-gated place-memory adapter (no task id)"
 N_ACTION_STEPS = 10
-AD = Path(__file__).resolve().parents[2] / "adapters"
+AD = Path(__file__).resolve().parents[1] / "weights" / "adapters"
 MIN_SCORE = float(os.environ.get("MIN_SCORE", "0.65"))
 KNOWN = float(os.environ.get("KNOWN", "0.76"))
 HOLD_ON = int(os.environ.get("HOLD_ON", "20"))
 MODE = os.environ.get("MODE", "auto")
 LEVER = os.environ.get("LEVER", "1") == "1"
 NEAREST = os.environ.get("NEAREST", "1") == "1"
+SCENE_MIN = float(os.environ.get("SCENE_MIN", "0.62"))
 FB = float(os.environ.get("FB", "0.5"))
 REL_RADIUS = float(os.environ.get("REL_RADIUS", "0.03"))
 REL_DOSE = float(os.environ.get("REL_DOSE", "-1.5"))
@@ -77,6 +79,11 @@ def _decide(ctx, obs):
         f = F[scene.disc_mask(m["px"], 1)].mean(0)
         sc[k] = float(f @ m["key"] / np.linalg.norm(f))
     best = max(sc, key=sc.get)
+    if SCENE_MIN > 0:                            # E79b scene gate: a scene unlike every stored spatial layout (goal-suite scenes: max
+        k = _lkey(ctx, obs)                      # cosine <= 0.61; spatial layouts handled here >= 0.64) -> no memory applies
+        st["scene_sim"] = max(float(k @ v["key"].to(k.device) / v["key"].norm()) for v in st["lkeys"].values())
+        if st["scene_sim"] < SCENE_MIN:
+            best = "T"
     from scipy import ndimage
     Kp = np.stack([m["key"] for m in st["pkeys"].values()]).mean(0); Kp /= np.linalg.norm(Kp)
     box = ndimage.uniform_filter(F, size=(3, 3, 1), mode="nearest"); box /= np.linalg.norm(box, axis=-1, keepdims=True)
@@ -84,7 +91,7 @@ def _decide(ctx, obs):
     r, c = np.unravel_index(np.argmax(s), s.shape)
     st["goal"] = scene.backproject((c * 8 + 4, r * 8 + 4), ZP)[:2]
     group = best if best != "T" and sc[best] >= MIN_SCORE else None
-    info = {"goal": np.round(st["goal"], 3).tolist(), "plate_scores": {k: round(v, 3) for k, v in sc.items()}, "group": group}
+    info = {"scene_sim": round(st.get("scene_sim", -1), 3), "goal": np.round(st["goal"], 3).tolist(), "plate_scores": {k: round(v, 3) for k, v in sc.items()}, "group": group}
     ad, gated = None, False
     if group:
         g = GROUPS[group]
@@ -100,7 +107,7 @@ def _decide(ctx, obs):
         m = st["pkeys"][group]
         st["goal"] = np.asarray(m["goal"]) if "goal" in m else scene.backproject(m["px"], ZP)[:2]; info["goal"] = np.round(st["goal"], 3).tolist()
     T_GOAL = np.array([0.085, 0.187])            # the trained plate spot (plate pixel T backprojected at ZP)
-    st["lever_only"] = LEVER and ad is None and np.linalg.norm(st["goal"] - T_GOAL) > 0.10
+    st["lever_only"] = LEVER and ad is None and np.linalg.norm(st["goal"] - T_GOAL) > 0.10 and st.get("scene_sim", 1) >= SCENE_MIN
     if st["lever_only"] and NEAREST:             # new plate spot: start from the NEAREST stored place memory (if nearer than the
         spots = {g: (np.asarray(st["pkeys"][g]["goal"]) if "goal" in st["pkeys"][g] else scene.backproject(st["pkeys"][g]["px"], ZP)[:2])
                  for g in GROUPS if GROUPS[g]["place"]}                    # trained spot), then the lever covers the rest

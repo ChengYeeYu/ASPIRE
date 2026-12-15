@@ -4,11 +4,11 @@ fitted live on the episode's first observation, makes the layer write the known 
 Mechanism (E15): the action expert reads a verb from the verb token's own KV entries at every VLM layer; nothing else in the
 sentence carries it. E16: a multi-pair edit at layer 1 fitted on 2 observations restores 0.71-0.95 of the rewrite's behaviour on
 4 new observations (equal to activation patching at L1), side effect on an unrelated instruction 0.12-0.20 cm.
-Unknown -> known word mapping: steerlib.canon v7 (general rule, twin task excluded). Sample efficiency: 1 observation, 0 episodes.
+Unknown -> known word mapping: tools.language.canon v7 (general rule, twin task excluded). Sample efficiency: 1 observation, 0 episodes.
 """
 import os
 
-from steerlib import canon, lexedit
+from tools.language import canon, lexedit
 
 DESCRIPTION = "live lexical weight edit at VLM layer 1 (unknown word -> canon word), original text kept"
 LAYER = int(os.environ.get("LEX_LAYER", "1"))
@@ -33,7 +33,7 @@ def _twin(suite, task_id):
 
 def setup(ctx):
     canon.SCORER["name"] = "NousResearch/Llama-2-7b-hf"
-    canon.PRIOR["kind"] = "unseen234"                        # canon v7 (as programs/candidates/canon_v7.py)
+    canon.PRIOR["kind"] = "unseen234"                        # canon v7 (canon_v7, archived)
     canon.MULTI.update(on=True, compound=True)
     ctx.memory["c"] = canon.canonical(ctx.task.instruction, exclude=_twin(ctx.task.suite, ctx.task.task_id), w=4.0, version="v3")
     ctx.log("rewrite_used_for_edit", ctx.memory["c"])

@@ -6,3 +6,4 @@ doc/*.log
 doc/*.fdb_latexmk
 doc/*.fls
 logs/
+experiments/**/weights/

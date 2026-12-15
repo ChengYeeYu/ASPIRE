@@ -1,4 +1,4 @@
-"""Probe: run a skill plan given as JSON in $PLAN (list of steps, see steerlib/seqprog.py), or several plans
+"""Probe: run a skill plan given as JSON in $PLAN (list of steps, see tools/retrieval/seqprog.py), or several plans
 ($PLANS = JSON list of plans, episode i -> plan i mod n). $ADAPTERS: JSON list (one adapter path or null per plan)."""
 import json
 import os
@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from steerlib import seqprog  # noqa: E402
+from tools.retrieval import seqprog  # noqa: E402
 
 DESCRIPTION = "skill plan probe"
 N_ACTION_STEPS = 10

@@ -1,10 +1,10 @@
 """Generated ROUTED TASK PATH program (session 7; test design from GPT-6.2 Astra): the fitted task-path units (up/write pairs of
 E125b) are installed for the episode with their gate forced fully ON, only if the VLA's own instruction x scene key matches the
-stored key (steerlib/router.py); otherwise the frozen VLA. Isolates routing (hard, per episode) from what the path learned."""
+stored key (tools/adapters/router.py); otherwise the frozen VLA. Isolates routing (hard, per episode) from what the path learned."""
 import torch
 
-from steerlib import router
-from steerlib.wcircuit import Circuit
+from tools.adapters import router
+from tools.weight_programs.wcircuit import Circuit
 
 PATHS = CIRCUIT_LIST
 KEY = torch.load("KEY_PATH")

@@ -10,7 +10,7 @@ from steer import lora
 DESCRIPTION = "VLA + LoRA adapter self-distilled from 6 dest_swap_kb successes (spatial_swap 2)"
 N_ACTION_STEPS = 10
 NAME = "kbdistil_swap2_expert"
-AD = Path(__file__).resolve().parents[2] / "adapters"
+AD = Path(__file__).resolve().parents[1] / "weights" / "adapters"
 
 
 def setup(ctx):

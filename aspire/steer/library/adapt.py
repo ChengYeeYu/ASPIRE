@@ -1,15 +1,15 @@
 """THE LIBRARY'S ADAPTATION PROCEDURE, v9 (session 7): v8 + ROUTING. Every final adapter is returned as a ROUTED program
-(programs/templates/routed_adapter_program.py): attached only when the VLA's own instruction x scene key (steerlib/router.py,
+(programs/templates/routed_adapter_program.py): attached only when the VLA's own instruction x scene key (tools/adapters/router.py,
 VLM L2 language + agentview tokens of the first observation) matches the adapted task (s7_routed: one-demo LoRA 33/60 with damage
 18.7/20 vs always-on 35/60 with damage 5.5/20). NO DEMONSTRATION (env.demos == []): the v4b teachers (retrieved trained skills,
 sequences, counterfactual layouts, experience store) generate the first successes, which are distilled relabelled with the new
-instruction (E96; one success is enough, E99) and routed. v8 kept as adapt_v8.py.
+instruction (E96; one success is enough, E99) and routed. v8 and older: archived (see experiments/README.md).
 
 v8 (session 6, internal-only): REPLAY -> COMPILE -> PRACTISE -> RECOMPILE.
 
 v8 (E110): with more than one episode of data the baseline recipe (batch 1, fixed order, lr 1e-4, 300-400 steps) UNDERFITS
 (~1.5 passes per chunk; corrective labels not learned at all): replays and practice successes are compiled with the shuffled,
-batched recipe (wspace.fit_mt, effective batch 4, lr 1e-3, cosine; offline held-out error 0.296 vs 0.412). v7 kept as adapt_v7.py.
+batched recipe (wspace.fit_mt, effective batch 4, lr 1e-3, cosine; offline held-out error 0.296 vs 0.412). v7 archived.
 
 v7 (E109): one demonstration replayed OPEN-LOOP from the task's other initial states succeeds most of the time (LIBERO's
 initial-state variation is small: 9 7/8, 18 8/8, 36 2/8), so the adaptation first turns the demo into many successful
@@ -28,7 +28,7 @@ Procedure (JOURNAL session 6):
  3. RECOMPILE from scratch on demos + own successes; practise again on the second half; recompile on everything.
     If the compiled demo never succeeds, the frozen VLA practises instead (its successes, if any, are compiled with the demo).
  4. The program = frozen VLA + the last adapter (or "none" if nothing ever succeeded and there is no demo).
-Without demonstrations the v4b retrieval procedure (adapt_v4b.py) generates teacher successes; its distilled adapter
+Without demonstrations the v4b retrieval procedure (tools/retrieval/skill_retrieval.py, formerly adapt_v4b.py) generates teacher successes; its distilled adapter
 (relabelled with the new instruction, E96) is the internal program; its text-level plan is not used for evaluation.
 """
 from __future__ import annotations
@@ -42,7 +42,7 @@ LIB = Path(__file__).resolve().parent
 import sys  # noqa: E402
 sys.path.insert(0, str(LIB))
 PY = str(LIB.parent / ".venv" / "bin" / "python")
-COMPILE = str(LIB / "tools" / "compile.py")
+COMPILE = str(LIB / "tools" / "adapters" / "compile.py")
 LIMIT_SEC = 14.0 * 60
 RECIPE = {"rank": 8, "targets": "q_proj,v_proj", "steps": 300, "accum": 1}
 ROUND = 6
@@ -84,7 +84,7 @@ def _route(env, adapter_base: str, files=None) -> str:
         env.log("v9: no frame for the route key, adapter left always on")
         return None
     key = env.workdir / "route_key.pt"
-    r = subprocess.run([PY, str(LIB / "tools" / "compile_route_key.py"), "--out", str(key), "--instr", env.instruction, files[0]],
+    r = subprocess.run([PY, str(LIB / "tools" / "adapters" / "compile_route_key.py"), "--out", str(key), "--instr", env.instruction, files[0]],
                        cwd=LIB.parent, capture_output=True, text=True)
     if r.returncode != 0:
         env.log(f"v9: route key failed {r.stderr[-300:]}")
@@ -99,7 +99,7 @@ def _route(env, adapter_base: str, files=None) -> str:
 def _teacher(env):
     """No demonstration: the v4b text-level search (retrieved skills, sequences, counterfactual layouts) GENERATES successes;
     they are distilled RELABELLED with the new instruction (E96) and only that adapter is returned (internal-only)."""
-    import adapt_v4b as v4b
+    from tools.retrieval import skill_retrieval as v4b
     v4b.MIN_DISTIL = 1                                    # v9: one teacher success is enough to distil from (E99)
     v4b.LIMIT_SEC = 12.0 * 60                             # leave time for the route key
     n0 = len(v4b.EXPERIENCE.read_text().splitlines()) if v4b.EXPERIENCE.exists() else 0

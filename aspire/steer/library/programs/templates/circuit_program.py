@@ -4,11 +4,11 @@ from pathlib import Path
 
 PATHS = CIRCUIT_LIST
 N_ACTION_STEPS = 10
-DESCRIPTION = "appended-unit circuits (steerlib/wcircuit.py): " + ", ".join(Path(p).name for p in PATHS)
+DESCRIPTION = "appended-unit circuits (tools/weight_programs/wcircuit.py): " + ", ".join(Path(p).name for p in PATHS)
 
 
 def setup(ctx):
-    from steerlib.wcircuit import Circuit
+    from tools.weight_programs.wcircuit import Circuit
     for p in PATHS:
         C = Circuit.load(p)
         C.install(ctx)

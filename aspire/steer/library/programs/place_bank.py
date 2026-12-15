@@ -15,11 +15,12 @@ import torch
 
 from steer import lora
 from steer.hooks import layers
-from steerlib import knobs, scene
+from tools.knobs import knobs
+from tools.perception import scene
 
 DESCRIPTION = "place-memory bank: plate location from the policy's own vision features -> known-layout adapter or phase-gated place-memory adapter (no task id)"
 N_ACTION_STEPS = 10
-AD = Path(__file__).resolve().parents[2] / "adapters"
+AD = Path(__file__).resolve().parents[1] / "weights" / "adapters"
 MIN_SCORE = float(os.environ.get("MIN_SCORE", "0.65"))
 KNOWN = float(os.environ.get("KNOWN", "0.76"))
 HOLD_ON = int(os.environ.get("HOLD_ON", "20"))
