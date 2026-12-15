@@ -1,6 +1,6 @@
 """Image-only scene perception for the agentview camera (no simulator internals): table masks, object footprints from the
 policy's own episodes, change blobs between a reference image and the live image, colour-histogram matching, and the
-self-calibrated pixel -> table (x, y) homography (library/tools/perception/assets/agentview_H.npy, fitted by tools/calib2.py).
+self-calibrated pixel -> table (x, y) homography (library/tools/perception/assets/agentview_H.npy, fitted by calib2.py, archived 2026-12-15).
 All images are RAW agentview frames (as saved by run_program / given to programs in obs), 256x256, robot base at the bottom."""
 from __future__ import annotations
 

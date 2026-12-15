@@ -1,4 +1,4 @@
-"""Stored lexical facts (weight edits, lexfacts.py) + in-network token DELETION by attention masking.
+"""Stored lexical facts (weight edits in assets/edits/, facts.json) + in-network token DELETION by attention masking.
 
 E15: the expert reads the instruction token by token (each token's own KV). A word is removed inside the network by marking its
 tokens as padding in embed_prefix: attention ignores them AND the rotary positions close the gap (position ids = cumsum of the

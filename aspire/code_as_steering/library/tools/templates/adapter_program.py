@@ -1,4 +1,4 @@
-"""Internal-only program: the frozen VLA + one LoRA adapter written by library/tools/compile.py (state + cfg json).
+"""Internal-only program: the frozen VLA + one LoRA adapter written by library/tools/adapters/compile.py (state + cfg json).
 ADAPTER_PATH is replaced by the path without extension when the program is generated."""
 import json
 from pathlib import Path
