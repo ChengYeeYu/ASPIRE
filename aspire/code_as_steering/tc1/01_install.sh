@@ -29,7 +29,13 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # a copy of the sim env (torch, LIBERO-PRO, robosuite); the original is not touched.
 # Editable installs (libero, robosuite) still point at $SIM_ROOT/cap/third_party: same submodule commits on both branches.
-[ -d .venv ] || cp -a "$SIM_ROOT/.venv-libero" .venv
+# NFS home: ownership cannot be preserved (cp -a fails with "Permission denied"); copy into .venv.partial first so that an
+# interrupted copy is never taken for a complete one.
+if [ ! -d .venv ]; then
+  rm -rf .venv.partial
+  cp -a --no-preserve=ownership "$SIM_ROOT/.venv-libero" .venv.partial
+  mv .venv.partial .venv
+fi
 
 # same as ../setup_env.sh, but with the cu126 torch the TC1 sim env uses (exp0's constraints.txt pins cu128)
 uv pip install --python .venv/bin/python \
