@@ -1,0 +1,3 @@
+# TC1 override of ../constraints.txt: the sim env on TC1 is built with cu126 wheels (V100 + cluster driver).
+torch==2.9.1+cu126
+torchvision==0.24.1+cu126
