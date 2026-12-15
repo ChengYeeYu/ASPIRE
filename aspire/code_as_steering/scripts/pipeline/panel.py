@@ -1,13 +1,16 @@
 """Fixed development panel for the curve 'library version -> success' (operator paper target 4).
 
-    .venv/bin/python library/tools/panel.py v033            # a snapshot in outputs/library_versions/
-    .venv/bin/python library/tools/panel.py current         # the library as it is now
-    .venv/bin/python library/tools/panel.py frozen          # frozen VLA, read from outputs/baseline (episodes 0-4)
-    .venv/bin/python library/tools/evaluation/panel.py table   # print/write experiments/panel.md
+    .venv/bin/python scripts/pipeline/panel.py v033            # a snapshot in outputs/library_versions/
+    .venv/bin/python scripts/pipeline/panel.py current         # the library as it is now
+    .venv/bin/python scripts/pipeline/panel.py frozen          # frozen VLA, read from outputs/baseline (episodes 0-4)
+    .venv/bin/python scripts/pipeline/panel.py table           # print/write experiments/panel.md
 
-Each version runs ITS OWN programs/auto.py (programs/candidates/auto.py before the 2026-12-15 restructure) (versions without auto.py = frozen VLA) in an isolated copy of the project
+Operator tool (the agent does not run it). Each version runs ITS OWN dispatcher: library/auto.py, or
+library/programs/candidates/auto.py for versions before the 2026-12-15 restructure (versions without one = frozen VLA), in an
+isolated copy of the project
 (outputs/panel/<version>/: copied harness/, scripts/, library snapshot; shared .venv), one simulator job at a time, development
 episodes 0-4 of every panel task. The panel is fixed once and for all (do not edit PANEL; add a PANEL2 if needed).
+Results so far: frozen 5/80 -> 40-41/80 (v056-v092), table in experiments/panel.md.
 """
 import json
 import shutil
@@ -15,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parents[2]
 PANEL = [("libero_goal_lan", t) for t in (0, 3, 5, 6, 7, 8)] + [("libero_spatial_lan", t) for t in (0, 1, 4, 7)] + \
         [("libero_spatial_swap", t) for t in (0, 1, 2, 7)] + [("libero_goal_swap", t) for t in (1, 9)]
 PANEL2 = [("libero_spatial_swap", t) for t in (4, 5, 9)]   # session 3: swap tasks outside PANEL where the library changed

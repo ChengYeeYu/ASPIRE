@@ -29,7 +29,7 @@ notes of sessions 1-3 are under the session 1 folder. Most of their code is arch
 version chains behind the current run programs are kept in `<session>/programs/` (canon in session 1, knobs/adapters in
 session 3, place bank in session 4). These old files use the pre-2026-12-15 paths and are kept for reading, not running.
 
-Other files: `curve.md` (held-out learning curve, `library/tools/evaluation/curve.py`), `panel.md` (development panel,
-`library/tools/evaluation/panel.py`).
+Other files: `curve.md` (held-out learning curve, `scripts/pipeline/curve.py`), `panel.md` (development panel,
+`scripts/pipeline/panel.py`).
 
 Other files: `operator_focus_s2-s7.md` (the operator's focus prompt per session), `activity/` (agent timelines).

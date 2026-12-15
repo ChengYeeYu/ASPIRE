@@ -106,7 +106,7 @@ still untouched), then an equal-budget LoRA baseline for sample efficiency.
 
 ```
 harness/            core package: imported by everything, changed rarely
-scripts/pipeline/   command-line tools of the evaluation pipeline (run, verify, baseline, adapt, demos, split, tables)
+scripts/pipeline/   command-line tools of the evaluation pipeline (run, verify, baseline, adapt, panel, curve, demos, split, tables)
 scripts/agent/      drivers of the research agent (explore, agent_round, compare_library, activity)
 library/            what the agent builds: skills/ (what works), tools/<method>/ (code, run_* programs, assets/)
 experiments/        one folder per session/run (what went wrong, versions, findings) + activity/ (agent timelines)
@@ -138,6 +138,8 @@ outputs/            results (gitignored)
 | `adapt.py` | meta-learning harness: an adaptation entry (`library/adapt.py`, ...) on new tasks with a fixed budget |
 | `demos.py`, `meta_split.py` | LIBERO-90 demonstrations; fixed meta-train / meta-test split |
 | `baselines/` | self-imitation LoRA baseline (no steering) |
+| `panel.py` | is the library getting better? each library version's `auto.py` on a fixed 16-task dev panel → `experiments/panel.md` |
+| `curve.py` | held-out learning curve per library version from `library/INDEX.md` → `experiments/curve.md` |
 | `tables.py` | LaTeX tables for the design document |
 
 **Agent (`scripts/agent/`)**

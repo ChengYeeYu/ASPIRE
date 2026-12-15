@@ -1,10 +1,11 @@
 """Held-out learning curve from library/INDEX.md (operator paper target 4, complement of the dev panel): for each library version
 that produced a verification row, the best verified held-out success per task so far (PROMOTED rows only; frozen otherwise),
-summed over the tasks verified up to the end, with the number of tasks above the frozen VLA. Writes experiments/curve.md."""
+summed over the tasks verified up to the end, with the number of tasks above the frozen VLA. Writes experiments/curve.md.
+Operator tool: .venv/bin/python scripts/pipeline/curve.py. Results so far: 120/810 -> 551/810 over 27 tasks (end of session 4)."""
 import re
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parents[2]
 rows = []
 for line in (HERE / "library" / "INDEX.md").read_text().splitlines():
     m = re.match(r"\| (\S+) \| (\S+ \d+) \| (\d+)/30 \| (\d+)/30 \| [\d.]+ \| (PROMOTED|not promoted) \|(?: (v\d+) \|)?", line)

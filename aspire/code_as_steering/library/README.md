@@ -35,7 +35,6 @@ Each run program is ONE file (the latest version). Older versions of it are in t
 | [`tools/analysis`](tools/analysis/README.md) | offline-lab tools: activation banks, attention edits | discovery tools |
 | [`tools/helpers`](tools/helpers/README.md) | gates, interventions, frame grids, trace summaries, probe programs | shared by the above |
 | [`tools/templates`](tools/templates/README.md) | templates for generated programs | used by `adapt.py` and the compilers |
-| [`tools/evaluation`](tools/evaluation/README.md) | development panel, held-out learning curve | |
 
 ## Run programs
 
