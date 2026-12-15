@@ -20,7 +20,7 @@ Evidence numbers refer to `notes/JOURNAL.md` (session 4) and `notes/lab/e7[2-9]*
 ## 2. Task-free retrieval from the policy's own vision features
 - Memory = a plate pixel + the mean SigLIP patch feature (the policy's vision tower) of a 3x3-patch disc there. Live score =
   cosine at each memory's pixel. 82/82 frames right on all trained layouts and the swap layouts with a stored spot, incl. layouts
-  never used for keys; unknown spots score <= 0.59 (threshold 0.65) (E73b, `tools/perception/assets/place_keys.npy`).
+  never used for keys; unknown spots score <= 0.59 (threshold 0.65) (E73b, `place_keys.npy`, now `tools/place_memory/assets/place_keys_v2.npy`).
 - Memories defined at the gripper's success end points instead of plate pixels confuse trained layouts (eef points are not plate
   centres) (E73). A linear per-patch 'plate probe' fails (labels hit bowls/box) (E74): location-keyed memories, not detectors.
 - KNOWN vs NEW layout: the VLM-L2 un-pooled agentview key (E53/E56): own layout 0.75-0.86 vs new layouts with the same plate

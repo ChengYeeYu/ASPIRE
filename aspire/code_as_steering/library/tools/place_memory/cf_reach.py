@@ -3,26 +3,27 @@ policy then commits to the error through its own state, grasping air (swap 1). F
 shows the policy the most similar TRAINED layout's agentview frame at the same chunk index (retrieved by the E83 VLM-L2 scene key
 among the trained spatial layouts; tools/perception/assets/references/reach_frames.npz, 10-step frozen recordings) instead of the real one; the
 wrist image and the state stay real, and from chunk K (or once the gripper closes) the real scene is shown again.
-Used by tools/retrieval/run_place_bank.py. Env: CF_K (chunks, default 4), BY_INSTR (1: choose the trained layout whose trained
+Used by tools/place_memory/run_place_bank.py. Env: CF_K (chunks, default 4), BY_INSTR (1: choose the trained layout whose trained
 instruction equals the current one). No task id is read. Weights: tools/perception/assets/references/reach_frames.npz,
-tools/perception/assets/scene_keys.pt."""
+tools/place_memory/assets/scene_keys.pt."""
 import os
 from pathlib import Path
 
 import numpy as np
 import torch
 
-from tools.perception import placemem
+from tools.place_memory import placemem
 
 DESCRIPTION = "counterfactual trained-layout agentview for the first K reach chunks (retrieved by scene key)"
 N_ACTION_STEPS = 10
 LIB = Path(__file__).resolve().parents[2]
-ASSETS = LIB / "tools" / "perception" / "assets"
+ASSETS = LIB / "tools" / "place_memory" / "assets"
+REF = LIB / "tools" / "perception" / "assets" / "references"
 
 
 def setup(ctx):
     st = ctx.memory
-    st["cf_frames"] = dict(np.load(ASSETS / "references" / "reach_frames.npz"))
+    st["cf_frames"] = dict(np.load(REF / "reach_frames.npz"))
     st["cf_skeys"] = {n: v for n, v in torch.load(ASSETS / "scene_keys.pt").items() if n.startswith("libero_spatial__")}
     st.update(cf_k=0, cf_seq=None, cf_closed=False,                 # env read here: callers set defaults after import
               cf_K=int(os.environ.get("CF_K", "4")), cf_by_instr=os.environ.get("BY_INSTR", "0") == "1")

@@ -27,6 +27,7 @@ Each run program is ONE file (the latest version). Older versions of it are in t
 | [`tools/language`](tools/language/README.md) | instruction rewrite into the training dialect; in-network word edits | goal_lan 7: 1 → 29/30 (text unchanged) |
 | [`tools/knobs`](tools/knobs/README.md) | closed-form action knobs at action-expert L0; lever discovery | internal controller spatial_swap 2: 0 → 18/30 |
 | [`tools/perception`](tools/perception/README.md) | object tracking and scene keys from the policy's own vision features | used by every swap program |
+| [`tools/place_memory`](tools/place_memory/README.md) | swapped layouts: find the plate spot from the policy's own features, attach that spot's place-memory adapter after the lift, feedback lever | 129/240 held-out over 8 layouts (frozen ~1/240) |
 | [`tools/adapters`](tools/adapters/README.md) | self-distillation into LoRA adapters; routing by the VLA's own key | spatial_swap 2: 28/30 from 6 own successes; routed LoRA 33/60, no damage |
 | [`tools/retrieval`](tools/retrieval/README.md) | retrieval of trained skills that contain a new goal; skill-plan programs | 82/130 vs 17/130 on new tasks (text-level) |
 | [`tools/weight_programs`](tools/weight_programs/README.md) | programmed weight edits: associations, appended units, task paths | task path 15/60 with old tasks protected |
@@ -43,8 +44,8 @@ Each run program is ONE file (the latest version). Older versions of it are in t
 | `auto.py` | dispatcher: `*_lan` → `run_canon`, `*_swap` → `run_place_bank` (fallback `run_carry_handback`), else the frozen VLA |
 | `tools/language/run_canon.py` | rewrite a paraphrase into the training dialect (flattened canon v12–v16) |
 | `tools/language/run_lexedit.py`, `run_lexfacts.py` | in-network language fixes (text unchanged) |
-| `tools/retrieval/run_place_bank.py` | one task-free program for swapped spatial layouts (flattened place_bank v1–v8; 129/240 held-out over 8 layouts) |
-| `tools/retrieval/run_compose.py` | paraphrase × swapped layout: `run_canon` + `run_place_bank` (`COMPOSE_MODE`) |
+| `tools/place_memory/run_place_bank.py` | one task-free program for swapped spatial layouts (flattened place_bank v1–v8; 129/240 held-out over 8 layouts) |
+| `tools/place_memory/run_compose.py` | paraphrase × swapped layout: `run_canon` + `run_place_bank` (`COMPOSE_MODE`) |
 | `tools/perception/run_carry_handback.py` | program-carry hybrid for scenes the bank does not know |
 | `tools/knobs/run_controller.py` | internal knob controller (teacher for self-distillation) |
 | `tools/adapters/run_adapter.py` | attach a stored adapter (`STEER_ADAPTER=<name>`, e.g. `kbdistil_swap2_expert` with 10-step replanning) |

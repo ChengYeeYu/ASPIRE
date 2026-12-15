@@ -30,7 +30,7 @@ executed first 10 steps), `dest_pinv_L0.pt` (E40/E41 destination interface),
 descending (proprio anchor, E61, E121): knobs move the plan's end point, not the first executed steps. Use `early_*` knobs
 (executed motion) as a stall breaker.
 
-Used by: `run_controller.py`, `tools/retrieval/run_place_bank.py`; teacher for self-distillation (`tools/adapters`).
+Used by: `run_controller.py`, `tools/place_memory/run_place_bank.py`; teacher for self-distillation (`tools/adapters`).
 Write-up: [`skills/action_expert.md`](../../skills/action_expert.md).
 
 ## Run programs

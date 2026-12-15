@@ -78,7 +78,7 @@ WHERE THINGS GO. Every run writes to exactly three places:
    - <suite>__<task>/README.md: what went wrong, how you fixed it, every attempt with its success, the tools used, findings.
    - <suite>__<task>/programs/: every program version (v1.py, v2.py, ...); lab/: offline scripts; weights/: trial adapters and
      edits (not committed). Old versions stay here.
-2. library/tools/<method>/ (method = language, knobs, perception, adapters, retrieval, weight_programs, directions, analysis; a
+2. library/tools/<method>/ (method = language, knobs, perception, place_memory, adapters, retrieval, weight_programs, directions, analysis; a
    new folder for a new method): only the LATEST, GENERAL version, as ONE file with no imports of older versions (run_<name>.py
    for a program, a module otherwise), no task ids, arguments or env knobs instead of copies. Weights it loads go to that
    method's assets/. Update the method README: a row per file (API), evidence (task, frozen -> program, held-out if verified),

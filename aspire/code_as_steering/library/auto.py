@@ -1,7 +1,7 @@
 """Library entry point for a new perturbed task: dispatch by suite. No task id is read.
 - *_lan  -> tools/language/run_canon.py (normalise -> canon rewrite -> frame-fill fallback -> dialect completions -> deletion
            rule). Precompute the rewrites first: tools/language/precompute_canon.py <suite>.
-- *_swap -> tools/retrieval/run_place_bank.py decides from the first frame, from the policy's own activations only: a known
+- *_swap -> tools/place_memory/run_place_bank.py decides from the first frame, from the policy's own activations only: a known
            layout -> its self-distilled adapter; a new layout whose plate stands at a stored spot -> that spot's place-memory
            adapter after the lift + feedback lever toward the found plate. If the bank has nothing -> 
            tools/perception/run_carry_handback.py (needs tools/perception/assets/references/<trained suite>__<task>.npz),
@@ -19,7 +19,7 @@ REF = LIB / "tools" / "perception" / "assets" / "references"
 DESCRIPTION = "dispatcher: run_canon for *_lan; *_swap: run_place_bank, else run_carry_handback"
 _suite = sys.argv[sys.argv.index("--suite") + 1] if "--suite" in sys.argv else ""
 N_ACTION_STEPS = 10 if _suite.endswith("_swap") else None     # read by run_program at import (swap entries replan every 10)
-MODULES = {"canon": "tools.language.run_canon", "bank": "tools.retrieval.run_place_bank",
+MODULES = {"canon": "tools.language.run_canon", "bank": "tools.place_memory.run_place_bank",
            "carry": "tools.perception.run_carry_handback"}
 
 

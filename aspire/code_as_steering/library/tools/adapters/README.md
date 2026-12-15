@@ -35,7 +35,7 @@ LoRA attach / train / detach itself lives in the harness: `harness/lora.py` (and
 **Limits.** Adapters memorise the destination per instruction (E52) and do not transfer across layouts unless switched on after
 the lift (`skills/place_memory.md`). Summing two adapters' deltas overshoots (1/10).
 
-Used by: `adapt.py`, `tools/adapters/adapt_routed.py`, `run_adapter.py`, place memories in `tools/retrieval/run_place_bank.py`.
+Used by: `adapt.py`, `tools/adapters/adapt_routed.py`, `run_adapter.py`, known-layout adapters in `tools/place_memory/run_place_bank.py`.
 Write-ups: [`skills/action_expert.md`](../../skills/action_expert.md), [`skills/meta_learning.md`](../../skills/meta_learning.md).
 
 ## Run programs
@@ -47,8 +47,8 @@ Write-ups: [`skills/action_expert.md`](../../skills/action_expert.md), [`skills/
 
 ## Assets
 
-`assets/kbdistil_*_expert.{pt,json}` (self-distilled known-layout adapters), `assets/pm*.{pt,json}` (place memories per plate
-spot), `assets/learned/` (adapters stored by `skill_retrieval.py`), `assets/registry.json`.
+`assets/kbdistil_*_expert.{pt,json}` (self-distilled known-layout adapters, also used by the place-memory bank),
+`assets/learned/` (adapters stored by `skill_retrieval.py`). Place-memory adapters (`pm*`) are in `tools/place_memory/assets/`.
 
 ## Sources
 

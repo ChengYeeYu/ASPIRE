@@ -1,12 +1,12 @@
 """Place memories (session 4, skills/place_memory.md): task-free retrieval of where the destination is and which stored
-layout adapter applies, from the policy's own activations. Used by tools/retrieval/run_place_bank.py and tools/perception/cf_reach.py.
+layout adapter applies, from the policy's own activations. Used by run_place_bank.py and cf_reach.py (this folder).
 
   F = scene.patch_features(ctx.vla, obs["agentview_image"])        # the policy's SigLIP patch features (32, 32, 768)
   plate_scores(F, keys)      -> {memory: cosine} at each stored plate pixel (E73b: 82/82 frames right)
   plate_search(F, keys)      -> plate pixel anywhere in the frame (E76) ; backproject(px) -> gripper place point (x, y)
   layout_key(ctx, obs)       -> VLM-L2 un-pooled agentview key (E53/E56), one extra forward pass
   best_cosine(k, keys)       -> (name, cosine) of the nearest stored layout key (known layout >= 0.76, E75; scene gate >= 0.66, E83)
-Keys: library/adapters/place_keys.npy (plate memories T/A/B: px, key, optional goal), bank_keys*.pt (layouts -> adapters),
+Keys: assets/place_keys_v2.npy (plate memories T/A/B: px, key, optional goal), bank_keys*.pt (layouts -> adapters),
 scene_keys.pt (all development spatial layouts)."""
 from __future__ import annotations
 

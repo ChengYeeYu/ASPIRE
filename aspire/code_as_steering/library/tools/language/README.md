@@ -29,7 +29,7 @@ Assets (`assets/`): `trained_instructions.json`, `lan_instructions.json` (instru
 defeat `lexedit` (spatial_lan 1/5, goal_lan 0). Multi-layer edits do not beat layer 1 alone (E31). The verb correction is dense
 (>256 neurons, E19): single-neuron pushes cannot write a word.
 
-Used by: `run_canon.py` (via `auto.py`), `run_lexedit.py`, `run_lexfacts.py`, `tools/retrieval/run_compose.py`.
+Used by: `run_canon.py` (via `auto.py`), `run_lexedit.py`, `run_lexfacts.py`, `tools/place_memory/run_compose.py`.
 Write-up: [`skills/language.md`](../../skills/language.md).
 
 ## Run programs

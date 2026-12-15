@@ -1,7 +1,7 @@
 """Composition of two general entries on an unseen combination: a swapped layout (*_swap T) given the PARAPHRASED instruction of
 the same task (<suite>_lan T, tools/language/assets/lan_instructions.json). Both entries are task-free:
   language: tools/language/run_canon.py rewrite (twin excluded)
-  layout:   tools/retrieval/run_place_bank.py (retrieval from the policy's own activations)
+  layout:   tools/place_memory/run_place_bank.py (retrieval from the policy's own activations)
 Flattened from compose_lan_bank + compose_lan_bank8 (old versions: experiments/2026-10-31_s4_place-memory/programs/).
 COMPOSE_MODE: para (paraphrase only), bank (paraphrase + bank), canon (rewrite only), canon_bank (rewrite + bank, default)."""
 import json
@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 
 from tools.language import run_canon
-from tools.retrieval import run_place_bank as bank
+from tools.place_memory import run_place_bank as bank
 
 LIB = Path(__file__).resolve().parents[2]
 MODE = os.environ.get("COMPOSE_MODE", "canon_bank")

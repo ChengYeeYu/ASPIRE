@@ -11,11 +11,11 @@ full history in that session's README.md and JOURNAL.md). What it does:
   4. New layout at a stored spot: that spot's place-memory adapter, switched on only after grasp and lift (E72), plus the 8-knob
      feedback lever toward the found plate, a stall breaker on the executed-motion knobs for far goals (E81b) and a descent
      inside DOWN_R of the goal.
-  5. Counterfactual-scene reach (E84, tools/perception/cf_reach.py): for memories learned with it (CF_GROUPS, spot C) the policy
+  5. Counterfactual-scene reach (E84, tools/place_memory/cf_reach.py): for memories learned with it (CF_GROUPS, spot C) the policy
      sees the matching trained layout for the first CF_K reach chunks.
 v8 defaults: descent radius 5 cm, spot-B memory pmB3, CF_K 6, BY_INSTR 1.
-Env knobs are listed below; BANK_MODE=place forces the place-memory path (ablation). Weights: tools/adapters/assets/ (adapters),
-tools/perception/assets/ (keys)."""
+Env knobs are listed below; BANK_MODE=place forces the place-memory path (ablation). Weights: tools/place_memory/assets/ (place
+memories, keys), tools/adapters/assets/ (known-layout adapters)."""
 import os
 from pathlib import Path
 
@@ -25,13 +25,15 @@ import torch
 from harness import lora
 from harness.hooks import layers
 from tools.knobs import knobs
-from tools.perception import cf_reach, scene
+from tools.perception import scene
+from tools.place_memory import cf_reach
 
 DESCRIPTION = "place-memory bank: plate location from the policy's own vision features -> known-layout adapter or phase-gated place-memory adapter (no task id)"
 N_ACTION_STEPS = 10
 LIB = Path(__file__).resolve().parents[2]
-AD = LIB / "tools" / "adapters" / "assets"          # LoRA adapters (place memories, known layouts)
-KEYS = LIB / "tools" / "perception" / "assets"     # plate-spot keys, layout keys, scene keys
+PM = LIB / "tools" / "place_memory" / "assets"     # place-memory adapters (pm*) and the plate-spot, layout and scene keys
+AD = LIB / "tools" / "adapters" / "assets"          # self-distilled known-layout adapters (kbdistil_*)
+KEYS = PM
 os.environ.setdefault("CF_K", "6")
 os.environ.setdefault("BY_INSTR", "1")
 MIN_SCORE = float(os.environ.get("MIN_SCORE", "0.65"))
@@ -77,7 +79,7 @@ def setup(ctx):
     bank = lora.AdapterBank(ctx.policy, targets=("q_proj", "v_proj"), where="expert", rank=8)
     names = {g["place"] for g in GROUPS.values() if g["place"]} | {a for g in GROUPS.values() for a in g["known"].values()}
     for n in names:
-        bank.add(n, str(AD / f"{n}.pt"))
+        bank.add(n, str(PM / f"{n}.pt" if (PM / f"{n}.pt").exists() else AD / f"{n}.pt"))
     st.update(bank=bank, decided=False, adapter=None, gated=False, on=False, K=knobs.load("transport", 0), KE=knobs.load("transport", 0, kind="early"), vec=None, hold=0,
               grasp_xy=None, z0=None, latched=False, prev=None, nstall=0, descend=False)
     knobs.install(ctx, 0, lambda: st["vec"])

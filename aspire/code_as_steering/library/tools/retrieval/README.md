@@ -27,13 +27,6 @@ so retrieval now only generates data for `tools/adapters`. Tasks no trained skil
 
 Write-up: [`skills/meta_learning.md`](../../skills/meta_learning.md).
 
-## Run programs
-
-| program | what | env |
-|---|---|---|
-| `run_place_bank.py` | the general swap entry, flattened place_bank v1–v8 (old versions: `experiments/2026-10-31_s4_place-memory/programs/`) | `BANK_MODE`, `KNOWN`, `MIN_SCORE`, `CF`, ... (see file) |
-| `run_compose.py` | paraphrase × swapped layout: `run_canon` + `run_place_bank` | `COMPOSE_MODE` |
-
 ## Assets
 
 `assets/experience.jsonl` (experience store of `skill_retrieval.py`), `assets/trained_first_frames.npz` (skill index frames).
