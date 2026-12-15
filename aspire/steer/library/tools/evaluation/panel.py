@@ -64,7 +64,7 @@ def run(version: str, panel=None, name="panel.json") -> dict:
         key = f"{s}:{t}"
         if key in res:
             continue
-        out = subprocess.run([str(dest / ".venv" / "bin" / "python"), "scripts/run_program.py", "--program",
+        out = subprocess.run([str(dest / ".venv" / "bin" / "python"), "scripts/pipeline/run_program.py", "--program",
                               str(auto.relative_to(dest)), "--suite", s, "--task", str(t), "--episodes", EPS],
                              cwd=dest, capture_output=True, text=True)
         summ = dest / "outputs" / "programs" / "auto" / f"{s}__{t}" / "summary.json"

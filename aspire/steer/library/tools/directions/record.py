@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Roll out the frozen SmolVLA and record per-layer activations (mean MLP output over tokens) with each episode's outcome.
 
-  .venv/bin/python scripts/record.py --suite libero_goal_swap --task 3 --episodes 0-39
+  .venv/bin/python library/tools/directions/record.py --suite libero_goal_swap --task 3 --episodes 0-39
 
 Writes outputs/record/<suite>__<task>.pt: {"episodes": [{"episode", "success", "steps", "vlm": (chunks, layers, 960),
 "expert": (calls, layers, 720)}], "instruction", ...}. Rerunning appends missing episodes.
@@ -17,19 +17,13 @@ from pathlib import Path
 import torch
 
 os.environ.setdefault("MUJOCO_GL", "egl")
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(HERE))
 from steer.hooks import layers, record  # noqa: E402
-from steer.rollout import Policy, load_task, make_env, run_episode  # noqa: E402
+from steer.rollout import Policy, load_task, make_env, parse_episodes, run_episode  # noqa: E402
 
 
-def episodes(spec: str) -> list[int]:
-    """'0-19', '5' or a comma list of either ('0-4,7,9')."""
-    out = []
-    for part in spec.split(","):
-        a, _, b = part.partition("-")
-        out += list(range(int(a), int(b) + 1)) if b else [int(a)]
-    return out
+episodes = parse_episodes
 
 
 def main() -> None:

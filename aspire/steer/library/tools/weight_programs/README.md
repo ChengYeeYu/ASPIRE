@@ -35,7 +35,7 @@ Write-up: [`skills/weight_programs.md`](../../skills/weight_programs.md).
 
 | program | what |
 |---|---|
-| `adapt_taskpath.py` | adaptation entry: one demo → dedicated task path (`scripts/adapt.py --entry library/tools/weight_programs/adapt_taskpath.py`) |
+| `adapt_taskpath.py` | adaptation entry: one demo → dedicated task path (`scripts/pipeline/adapt.py --entry library/tools/weight_programs/adapt_taskpath.py`) |
 | `adapt_assoc.py` | adaptation entry: demos → instruction → value association |
 
 ## Sources

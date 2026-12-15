@@ -3,7 +3,7 @@
 > Paths updated in the 2026-12-15 restructure. `notes/JOURNAL.md`, `notes/lab/*` and files marked (archived) are in the archive and on GitHub at commit 64f8ff6 (see `library/README.md`, History); the journal of each session is in `experiments/<date>_s<N>_*/JOURNAL.md`.
 
 Question: can the library make the frozen SmolVLA learn NEW tasks (LIBERO-PRO *_task suites, LIBERO-90) from 20 episodes, and
-learn faster as the library grows? Entry point: `library/adapt.py` (adapt(env) -> program), measured with scripts/adapt.py
+learn faster as the library grows? Entry point: `library/adapt.py` (adapt(env) -> program), measured with scripts/pipeline/adapt.py
 (held-out initial states 20-29 of meta-train tasks; results in outputs/adapt/RESULTS.md). Evidence ids refer to notes/JOURNAL.md.
 
 ## What the frozen VLA does on a new task

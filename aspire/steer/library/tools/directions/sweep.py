@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fixed steering sweep: add strength x spread x direction at one layer during whole episodes, measure success.
 
-  .venv/bin/python scripts/sweep.py --suite libero_goal_swap --task 3 --direction success --where vlm \
+  .venv/bin/python library/tools/directions/sweep.py --suite libero_goal_swap --task 3 --direction success --where vlm \
       --layers 4 8 12 --strengths -2 -1 1 2 --episodes 20-39
 
 Directions come from outputs/record/<suite>__<task>.pt (episodes used there should not overlap --episodes):
@@ -20,12 +20,12 @@ from pathlib import Path
 import torch
 
 os.environ.setdefault("MUJOCO_GL", "egl")
-HERE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(HERE))
-from steer.directions import shift_direction, success_direction  # noqa: E402
+HERE = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(HERE), str(HERE / "library")]
+from tools.directions.directions import shift_direction, success_direction  # noqa: E402
 from steer.hooks import Steering  # noqa: E402
 from steer.rollout import Policy, load_task, make_env, run_episode  # noqa: E402
-from scripts.record import episodes  # noqa: E402
+from steer.rollout import parse_episodes as episodes  # noqa: E402
 
 
 def main() -> None:

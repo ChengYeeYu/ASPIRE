@@ -34,10 +34,10 @@ nvidia-smi
 $PY -c "import torch; print('cuda available:', torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 
 echo "== frozen VLA on $SUITE $TASK, episodes $EPISODES"
-$PY scripts/run_program.py --program none --suite "$SUITE" --task "$TASK" --episodes "$EPISODES" --trace --save-obs
+$PY scripts/pipeline/run_program.py --program none --suite "$SUITE" --task "$TASK" --episodes "$EPISODES" --trace --save-obs
 
 echo "== $PROGRAM on $SUITE $TASK, episodes $EPISODES"
-$PY scripts/run_program.py --program "$PROGRAM" --suite "$SUITE" --task "$TASK" --episodes "$EPISODES" --trace
+$PY scripts/pipeline/run_program.py --program "$PROGRAM" --suite "$SUITE" --task "$TASK" --episodes "$EPISODES" --trace
 
 echo "== outputs"
 ls outputs/programs/none/"${SUITE}__${TASK}" | head

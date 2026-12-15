@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fixed meta-train / meta-test split for the meta-learning phase (written before any baseline was looked at).
 
-  .venv/bin/python scripts/meta_split.py          # writes outputs/meta/split.json and prompts/meta_split.md
+  .venv/bin/python scripts/pipeline/meta_split.py          # writes outputs/meta/split.json and prompts/meta_split.md
 
 - LIBERO-90: split by SCENE (every third scene in sorted order is meta-test), so meta-test scenes are never seen.
 - *_task (LIBERO-PRO new goals in trained scenes): split by instruction, so tasks with the same instruction (duplicates in
@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(HERE))
 from libero import benchmark  # noqa: E402
 

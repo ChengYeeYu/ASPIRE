@@ -8,13 +8,13 @@ library/
 ├── tools/<method>/    one folder per method:
 │     README.md          API, evidence, sources (paper links)
 │     *.py               reusable modules (import them)
-│     run_*.py           ready-to-run programs (scripts/run_program.py --program library/tools/<method>/run_x.py)
+│     run_*.py           ready-to-run programs (scripts/pipeline/run_program.py --program library/tools/<method>/run_x.py)
 │     assets/            the weights and data this method loads (adapters, keys, edits, reference frames, ...)
 ├── tools/templates/   program templates that adapt.py and the compilers fill in (plus example_program.py)
 ├── tools/helpers/     small shared helpers: gates, interventions, frame grids, trace summaries, probe programs
 ├── auto.py            entry point for a perturbed task: dispatches by suite to the run_* programs
-├── adapt.py           the adaptation procedure for new tasks (scripts/adapt.py --entry library/adapt.py)
-└── INDEX.md           held-out verification results (written by scripts/verify.py)
+├── adapt.py           the adaptation procedure for new tasks (scripts/pipeline/adapt.py --entry library/adapt.py)
+└── INDEX.md           held-out verification results (written by scripts/pipeline/verify.py)
 ```
 
 Each run program is ONE file (the latest version). Older versions of it are in the experiment folder that made them
@@ -30,6 +30,7 @@ Each run program is ONE file (the latest version). Older versions of it are in t
 | [`tools/adapters`](tools/adapters/README.md) | self-distillation into LoRA adapters; routing by the VLA's own key | spatial_swap 2: 28/30 from 6 own successes; routed LoRA 33/60, no damage |
 | [`tools/retrieval`](tools/retrieval/README.md) | retrieval of trained skills that contain a new goal; skill-plan programs | 82/130 vs 17/130 on new tasks (text-level) |
 | [`tools/weight_programs`](tools/weight_programs/README.md) | programmed weight edits: associations, appended units, task paths | task path 15/60 with old tasks protected |
+| [`tools/directions`](tools/directions/README.md) | steering vectors from mean activation differences (seed method) | weak: ≤ 2 cm reach shift |
 | [`tools/analysis`](tools/analysis/README.md) | offline-lab tools: activation banks, attention edits | discovery tools |
 | [`tools/helpers`](tools/helpers/README.md) | gates, interventions, frame grids, trace summaries, probe programs | shared by the above |
 | [`tools/templates`](tools/templates/README.md) | templates for generated programs | used by `adapt.py` and the compilers |
@@ -49,7 +50,7 @@ Each run program is ONE file (the latest version). Older versions of it are in t
 | `tools/adapters/run_adapter.py` | attach a stored adapter (`STEER_ADAPTER=<name>`, e.g. `kbdistil_swap2_expert` with 10-step replanning) |
 
 Alternative adaptation entries: `tools/adapters/adapt_routed.py`, `tools/weight_programs/adapt_taskpath.py`,
-`tools/weight_programs/adapt_assoc.py` (`scripts/adapt.py --entry <file>`).
+`tools/weight_programs/adapt_assoc.py` (`scripts/pipeline/adapt.py --entry <file>`).
 
 ## Rules for a run (agent)
 

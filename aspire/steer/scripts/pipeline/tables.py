@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LaTeX tables for doc/code_as_steering.tex from outputs/ (baseline per suite and task; steering sweeps).
 
-  .venv/bin/python scripts/tables.py && cd doc && ~/miniconda3/envs/tex/bin/tectonic code_as_steering.tex
+  .venv/bin/python scripts/pipeline/tables.py && cd doc && ~/miniconda3/envs/tex/bin/tectonic code_as_steering.tex
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[2]
 OUT, DOC = HERE / "outputs", HERE / "doc"
 
 

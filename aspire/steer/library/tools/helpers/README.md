@@ -11,4 +11,4 @@
 | `probe_plan.py` | program, env `PLAN` / `PLANS` / `ADAPTERS` (JSON) | run a skill plan (`tools/retrieval/seqprog.py`) |
 
 Imports: `from tools.helpers import gates, interventions`. Probe programs run with
-`scripts/run_program.py --program library/tools/helpers/probe_instr.py ...`.
+`scripts/pipeline/run_program.py --program library/tools/helpers/probe_instr.py ...`.

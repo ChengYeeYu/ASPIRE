@@ -2,7 +2,7 @@
 # counterfactual-layout arms: record_reach_frames.sh <suite> <out name>   -> library/tools/perception/assets/references/reach_frames_<name>.npz
 S=$1; N=$2
 for t in 0 1 2 3 4 5 6 7 8 9; do
-  .venv/bin/python scripts/run_program.py --program outputs/controls/frozen10.py --suite $S --task $t --episodes 0 --save-obs --out outputs/meta5/rec_$S/$t 2>&1 | tail -1
+  .venv/bin/python scripts/pipeline/run_program.py --program outputs/controls/frozen10.py --suite $S --task $t --episodes 0 --save-obs --out outputs/meta5/rec_$S/$t 2>&1 | tail -1
 done
 .venv/bin/python - "$S" "$N" <<'PY'
 import sys, numpy as np

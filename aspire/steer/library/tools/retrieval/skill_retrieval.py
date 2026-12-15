@@ -1,6 +1,6 @@
 """THE LIBRARY'S ADAPTATION PROCEDURE (meta-learning inner loop), v4b (session 5): RETRIEVE -> SCREEN -> DISTIL -> STORE.
 
-scripts/adapt.py calls adapt(env) once per NEW task and evaluates the program it returns on unseen initial states, against the
+scripts/pipeline/adapt.py calls adapt(env) once per NEW task and evaluates the program it returns on unseen initial states, against the
 frozen VLA. env gives only:
   env.instruction            the instruction (no suite, task id or name; programs also run blind: ctx.task.suite == "unknown")
   env.budget                 simulator episodes left (initial states 0-19; default budget 20)
@@ -46,10 +46,10 @@ from tools.retrieval import seqprog, skills  # noqa: E402
 EXPERIENCE = LIB / "tools" / "retrieval" / "assets" / "experience.jsonl"
 LEARNED = LIB / "tools" / "adapters" / "assets" / "learned"
 PY = str(LIB.parent / ".venv" / "bin" / "python")
-STORE = True              # append results to the experience store (scripts/adapt.py runs on meta-train)
+STORE = True              # append results to the experience store (scripts/pipeline/adapt.py runs on meta-train)
 DISTIL = True
 SEC_PER_EP = 30           # failing 400-step episode with 10-step replanning ~25 s; +20 s per simulator process
-LIMIT_SEC = 13.5 * 60     # scripts/adapt.py stops adaptation runs after 15 min
+LIMIT_SEC = 13.5 * 60     # scripts/pipeline/adapt.py stops adaptation runs after 15 min
 DISTIL_SEC = 100
 PRIOR_N = 2.0
 MIN_DISTIL = 5            # successes needed to store a learned skill

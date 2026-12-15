@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify a steering program on held-out initial states (episodes 20-49) against the frozen VLA; record it in library/INDEX.md.
 
-  .venv/bin/python scripts/verify.py --program library/programs/candidates/x.py --suite libero_goal_lan --task 4
+  .venv/bin/python scripts/pipeline/verify.py --program library/programs/candidates/x.py --suite libero_goal_lan --task 4
 
 Promotes the program to library/programs/ when it is better at the 5% level (one-sided Fisher exact test).
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from scipy.stats import fisher_exact
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[2]
 PY = str(HERE / ".venv" / "bin" / "python")
 
 
@@ -26,7 +26,7 @@ def heldout(program: str, suite: str, task: int, extra: list[str]) -> dict:
     name = "none" if program == "none" else Path(program).stem
     f = HERE / "outputs" / "programs" / name / f"{suite}__{task}" / "summary_heldout.json"
     if not f.exists():
-        subprocess.run([PY, "scripts/run_program.py", "--program", program, "--suite", suite, "--task", str(task),
+        subprocess.run([PY, "scripts/pipeline/run_program.py", "--program", program, "--suite", suite, "--task", str(task),
                         "--episodes", "20-49", "--heldout", *extra], cwd=HERE, check=True)
     return json.loads(f.read_text())
 

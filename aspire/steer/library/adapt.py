@@ -16,7 +16,7 @@ initial-state variation is small: 9 7/8, 18 8/8, 36 2/8), so the adaptation firs
 trajectories with real observations (adaptation-only data generator tools/templates/replay_program.py), then compiles demos +
 replays into the adapter; practice/recompile as v6b. v6 below.
 
-scripts/adapt.py calls adapt(env) once per NEW task and evaluates the returned program on unseen initial states against the
+scripts/pipeline/adapt.py calls adapt(env) once per NEW task and evaluates the returned program on unseen initial states against the
 frozen VLA (with --internal: the program may change weights and activations only). env gives:
   env.instruction, env.demos (replayed demonstrations, [] for *_task suites), env.budget (episodes on initial states 0-19),
   env.run(program, episodes, save_obs=False) -> summary; env.last_dir; env.workdir; env.log(msg).   15 min wall clock.

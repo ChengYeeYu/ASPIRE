@@ -1,5 +1,5 @@
 """Classic interpretability on SmolVLA: an activation bank over many observations, neuron selectivity, max-activating examples,
-and linear probes. Everything runs offline on saved episodes (scripts/run_program.py --save-obs).
+and linear probes. Everything runs offline on saved episodes (scripts/pipeline/run_program.py --save-obs).
 
     bank = Bank.build(lab, files, layers=[4, 8, 12], where="vlm")       # neuron activations (down_proj inputs) per chunk
     bank.labels["phase"], bank.labels["success"], bank.labels["dz"] ...  # per-chunk labels (see Bank.build)

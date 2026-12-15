@@ -17,7 +17,7 @@ def adapt(env):
     if not demos:
         return "none"
     w = env.workdir
-    r = subprocess.run([PY, str(HERE / "scripts" / "baselines" / "selfimit_train.py"), "--files", *demos, "--out", str(w / "adapter"),
+    r = subprocess.run([PY, str(HERE / "scripts" / "pipeline" / "baselines" / "selfimit_train.py"), "--files", *demos, "--out", str(w / "adapter"),
                         "--accum", "4", "--lr", "1e-3"], cwd=HERE, capture_output=True, text=True)
     if r.returncode != 0:
         env.log(f"training failed: {r.stderr[-300:]}"); return "none"

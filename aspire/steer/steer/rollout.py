@@ -193,3 +193,12 @@ def run_episode(env: OffScreenRenderEnv, policy: Policy, task: Task, episode: in
     if save_obs:
         out["obs"] = {k: np.stack(v) for k, v in saved.items()}
     return out
+
+
+def parse_episodes(spec: str) -> list[int]:
+    """'0-19', '5' or a comma list of either ('0-4,7,9')."""
+    out = []
+    for part in spec.split(","):
+        a, _, b = part.partition("-")
+        out += list(range(int(a), int(b) + 1)) if b else [int(a)]
+    return out

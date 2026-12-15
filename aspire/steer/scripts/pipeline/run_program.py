@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Evaluate a steering program (or none) on a task: success rate, plus traces with the VLA's internals.
 
-  .venv/bin/python scripts/run_program.py --program library/tools/language/run_canon.py --suite libero_goal_swap --task 1 --episodes 0-19
-  .venv/bin/python scripts/run_program.py --program none --suite libero_goal_swap --task 1 --episodes 0-9 --trace
+  .venv/bin/python scripts/pipeline/run_program.py --program library/tools/language/run_canon.py --suite libero_goal_swap --task 1 --episodes 0-19
+  .venv/bin/python scripts/pipeline/run_program.py --program none --suite libero_goal_swap --task 1 --episodes 0-9 --trace
 
-Episodes 0-19 are for development; 20-49 are held out for verification (scripts/verify.py) and refused here unless --heldout.
+Episodes 0-19 are for development; 20-49 are held out for verification (scripts/pipeline/verify.py) and refused here unless --heldout.
 Writes outputs/programs/<program>/<suite>__<task>/summary.json and, with --trace, episode_<n>.json per episode.
 """
 
@@ -15,10 +15,10 @@ import json
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(HERE))
-from scripts.record import episodes as parse_episodes  # noqa: E402
 from steer.hooks import Steering  # noqa: E402
+from steer.rollout import parse_episodes  # noqa: E402
 from steer.introspect import Introspect  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402

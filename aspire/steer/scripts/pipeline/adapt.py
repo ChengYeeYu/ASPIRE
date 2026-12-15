@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Meta-learning inner loop: adapt the frozen VLA to a NEW task with a fixed budget, then evaluate.
 
-  .venv/bin/python scripts/adapt.py --entry library/adapt.py --tag v1 --tasks libero_90:3 libero_goal_task:0 --demos 1
-  .venv/bin/python scripts/adapt.py --entry library/adapt.py --tag v1 --split meta_train --limit 10 --demos 1
-  .venv/bin/python scripts/adapt.py --entry demolora --tag demolora --split meta_test --demos 1 --operator   # operator only
+  .venv/bin/python scripts/pipeline/adapt.py --entry library/adapt.py --tag v1 --tasks libero_90:3 libero_goal_task:0 --demos 1
+  .venv/bin/python scripts/pipeline/adapt.py --entry library/adapt.py --tag v1 --split meta_train --limit 10 --demos 1
+  .venv/bin/python scripts/pipeline/adapt.py --entry demolora --tag demolora --split meta_test --demos 1 --operator   # operator only
 
 The entry is a Python file defining `adapt(env) -> str` (the path of the program to evaluate), or a built-in baseline:
   frozen     no adaptation
@@ -37,10 +37,10 @@ import sys
 import time
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[2]
 PY = str(HERE / ".venv" / "bin" / "python")
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE / "scripts"))
+sys.path.insert(0, str(HERE / "scripts" / "pipeline"))
 from verify import frozen_program, replan_steps  # noqa: E402
 
 OUT = HERE / "outputs" / "adapt"
@@ -77,7 +77,7 @@ class Env:
         (self.workdir / "spent.txt").write_text(str(self.budget))
         self._k += 1
         out = self.workdir / f"run{self._k:02d}"
-        cmd = [PY, "scripts/run_program.py", "--program", str(program), "--suite", self._suite, "--task", str(self._task),
+        cmd = [PY, "scripts/pipeline/run_program.py", "--program", str(program), "--suite", self._suite, "--task", str(self._task),
                "--episodes", ",".join(map(str, eps)), "--out", str(out), "--blind"]
         cmd += ["--save-obs"] if save_obs else []
         cmd += ["--trace"] if trace else []
@@ -93,13 +93,13 @@ class Env:
 
 def _train(env, files: list[str], extra: list[str] | None = None) -> str:
     """LoRA on the given successful episodes (fixed recipe unless `extra` sets --accum/--lr), returns the baseline program."""
-    r = subprocess.run([PY, str(HERE / "scripts" / "baselines" / "selfimit_train.py"), "--files", *files,
+    r = subprocess.run([PY, str(HERE / "scripts" / "pipeline" / "baselines" / "selfimit_train.py"), "--files", *files,
                         "--out", str(env.workdir / "adapter"), *(extra or [])], cwd=HERE, capture_output=True, text=True)
     if r.returncode != 0:
         env.log(f"training failed: {r.stderr[-300:]}")
         return "none"
     prog = env.workdir / "baseline_program.py"
-    prog.write_text((HERE / "scripts" / "baselines" / "selfimit_program.py").read_text()
+    prog.write_text((HERE / "scripts" / "pipeline" / "baselines" / "selfimit_program.py").read_text()
                     .replace("ADAPTER_PATH", str(env.workdir / "adapter")))
     return str(prog)
 
@@ -163,7 +163,7 @@ def child(a) -> None:
 def heldout(program: str, suite: str, task: int, eval_eps: str, out: Path, internal: bool) -> tuple[dict, str | None]:
     f = out / "summary_heldout.json"
     if not f.exists():
-        cmd = [PY, "scripts/run_program.py", "--program", program, "--suite", suite, "--task", str(task),
+        cmd = [PY, "scripts/pipeline/run_program.py", "--program", program, "--suite", suite, "--task", str(task),
                "--episodes", eval_eps, "--heldout", "--blind", "--out", str(out)] + (["--internal"] if internal else [])
         r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True)
         if r.returncode != 0:
@@ -173,7 +173,7 @@ def heldout(program: str, suite: str, task: int, eval_eps: str, out: Path, inter
 
 
 def parse(spec: str) -> list[int]:
-    from record import episodes
+    from steer.rollout import parse_episodes as episodes
     return episodes(spec)
 
 

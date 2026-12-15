@@ -19,7 +19,7 @@ TOOLS (read the code first: steer/rollout.py, hooks.py, introspect.py, library.p
 library/programs/examples/open_example.py):
 - Evaluation size: screen ideas on 5-10 episodes (with a frozen baseline near 0, one or two successes already show a lift); use
   20 only to confirm a promising program before requesting verification. The held-out verification (30 episodes) is the real test.
-- Simulator evaluation: .venv/bin/python scripts/run_program.py --program <file|none> --suite S --task T --episodes 0-19
+- Simulator evaluation: .venv/bin/python scripts/pipeline/run_program.py --program <file|none> --suite S --task T --episodes 0-19
   [--trace] [--save-obs]   (2-10 s per episode; --save-obs keeps every chunk's observation + actions as episode_<n>.npz).
 - Offline lab, no simulator, ~0.5 s per forward pass (steer/lab.py): load saved observations, predict action chunks with a
   fixed noise seed, capture per-token activations, edit or replace activations at any layer/token span, compare action chunks.
@@ -29,19 +29,19 @@ library/programs/examples/open_example.py):
   tokens 1:) / ||W_down[:, n]|| (dose 1 moves the residual by about one typical norm). Single neurons have been enough to change
   LLM behaviour dramatically; look for neurons or small sets that change where the robot goes, which object it picks, gripper
   timing, and so on.
-- Classic interpretability (steer/interp.py): Bank.build over saved episodes = neuron activations per chunk (per prefix segment
+- Classic interpretability (library/tools/analysis/interp.py): Bank.build over saved episodes = neuron activations per chunk (per prefix segment
   for VLM layers, averaged over action tokens and denoising steps for the expert) with labels (success, phase, eef x/y/z, executed
   dx/dy/dz, gripper, t); bank.selective (AUROC / correlation per neuron), bank.top_examples (max-activating chunks), bank.probe
   (linear probes, folds grouped by episode, returns the probe direction for steering), word_neurons (neurons that fire on one
   instruction word). Use them the traditional way: find which neurons respond to which observation, action or word, probe what
   each layer encodes (target object, position, phase, verb), then edit the model (pushes, ablations, weight edits) based on that.
   Add your own labels (e.g. target object, instruction verb) and banks over trained tasks.
-- Locate-and-edit (steer/edit.py): closed-form rank-one / multi-pair weight edits of an MLP down projection (ROME/MEMIT idea):
+- Locate-and-edit (library/tools/language/edit.py): closed-form rank-one / multi-pair weight edits of an MLP down projection (ROME/MEMIT idea):
   make a layer write the value of a known concept when it sees the key of an unknown one (e.g. an unseen verb -> a trained verb),
   with keys from captured neuron activations and a covariance from a Bank. Weight edits and adapters ARE learning: an edit or an
   adapter fitted from a few examples or self-generated successes is a learned fact or skill; store verified ones in the library
   (library/edits/, library/adapters/) and reuse or combine them. Report sample efficiency (examples, episodes) for each.
-- Neuron groups and interactions (steer/interp.py): clusters (co-activating neuron groups), interaction (effect of two pushes alone
+- Neuron groups and interactions (library/tools/analysis/interp.py): clusters (co-activating neuron groups), interaction (effect of two pushes alone
   and together, synergy = gating / cancelling / reinforcing), downstream (virtual-weight connections from a neuron to the neurons of
   a later layer through the residual stream; edit them with ctx.edit_weights). Groups and circuits may matter more than single
   neurons here; edit them when that makes sense.
@@ -76,7 +76,7 @@ LIBRARY (your durable output, reused by every future round; entries can be code,
 - Markdown entries are first-class: recipes, mechanistic findings ("layer 9 instruction tokens carry the verb"), maps of where things
   live in the model, failure taxonomies, how-tos. Keep them in library/ (e.g. library/knowledge/*.md) and index them in
   library/README.md (create it) next to the code.
-- library/directions/, library/adapters/ (create it), library/programs/candidates/ (your programs).
+- library/tools/directions/assets/, library/adapters/ (create it), library/programs/candidates/ (your programs).
 - library/notes/JOURNAL.md: your lab notebook, chronological: hypothesis, experiment, result (numbers), conclusion. Write it as
   you go; a later session continues from it. library/notes/<suite>__<task>.md per target.
 

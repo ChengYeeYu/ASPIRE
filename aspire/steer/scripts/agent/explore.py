@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Run the research agent (prompts/explorer.md) unattended for some hours, and verify the programs it submits.
 
-  .venv/bin/python scripts/explore.py --hours 8
+  .venv/bin/python scripts/agent/explore.py --hours 8
 
 The agent works in a tmux session (steer-explorer). When its session ends before the deadline it is restarted with a note to
 continue from library/notes/JOURNAL.md. Every minute the driver looks for library/programs/candidates/VERIFY_<suite>__<task>__*
-files and verifies each on held-out episodes (scripts/verify.py), which appends to library/INDEX.md. Log: outputs/explore.log.
+files and verifies each on held-out episodes (scripts/pipeline/verify.py), which appends to library/INDEX.md. Log: outputs/explore.log.
 """
 
 from __future__ import annotations
@@ -17,10 +17,10 @@ import time
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from steer.versions import snapshot  # noqa: E402
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[2]
 CAND = HERE / "library" / "programs" / "candidates"
 SESSION = "steer-explorer"
 LOG = HERE / "outputs" / "explore.log"
@@ -72,7 +72,7 @@ def verify_requests() -> None:
             continue
         version = snapshot(f"verify {Path(program).stem} on {suite} {task}")
         log(f"verifying {program} on {suite} {task} (library {version})")
-        r = subprocess.run([str(HERE / ".venv" / "bin" / "python"), "scripts/verify.py", "--program", program,
+        r = subprocess.run([str(HERE / ".venv" / "bin" / "python"), "scripts/pipeline/verify.py", "--program", program,
                             "--suite", suite, "--task", task, "--library-version", version], cwd=HERE, capture_output=True, text=True)
         log((r.stdout.strip().splitlines() or ["(no output)"])[-1] if r.returncode == 0 else f"verify failed: {r.stderr[-300:]}")
         if req.exists():

@@ -9,7 +9,7 @@ Use `aspire/steer` as the working root. Read [`aspire/steer/README.md`](aspire/s
 `aspire/steer/library/README.md` and `aspire/steer/library/steerlib/README.md` before writing programs. The research
 agent's brief is `aspire/steer/prompts/explorer.md`.
 
-Before a long run (`scripts/explore.py`, `scripts/adapt.py` panels, held-out verification), report the tasks, episode
+Before a long run (`scripts/agent/explore.py`, `scripts/pipeline/adapt.py` panels, held-out verification), report the tasks, episode
 ranges, expected runtime, GPU, credentials and output paths, then wait for explicit confirmation.
 
 ## Repository Rules
@@ -17,7 +17,7 @@ ranges, expected runtime, GPU, credentials and output paths, then wait for expli
 - Do not push to any remote unless the user explicitly requests it.
 - Do not delete, overwrite, or mix existing experiment outputs without explicit confirmation.
 - Preserve development and held-out episode boundaries exactly: initial states 0-19 are for development, 20-49 are held
-  out and are used only by `scripts/verify.py` (or `scripts/adapt.py` evaluation).
+  out and are used only by `scripts/pipeline/verify.py` (or `scripts/pipeline/adapt.py` evaluation).
 - Programs must not read simulator ground truth, and must leave the frozen weights unchanged after every episode.
 - Keep credentials in approved environment variables or protected files and out of generated-code processes, logs,
   prompts, Markdown, and committed files.

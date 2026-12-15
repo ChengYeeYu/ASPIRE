@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-demonstration specification channel: LIBERO-90 human demos replayed in our environment.
 
-  .venv/bin/python scripts/demos.py --tasks 0-89 --per-task 3
+  .venv/bin/python scripts/pipeline/demos.py --tasks 0-89 --per-task 3
 
 For each LIBERO-90 task, reads demo_0..demo_{k-1} (actions and the initial simulator state only, by ranged reads from
 yifengzhu-hf/LIBERO-datasets), replays the actions in our environment from that initial state, and saves the episode in the
@@ -20,12 +20,10 @@ from pathlib import Path
 import h5py
 import numpy as np
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE / "scripts"))
-from record import episodes as parse_episodes  # noqa: E402
 
-from steer.rollout import load_task, make_env  # noqa: E402
+from steer.rollout import load_task, make_env, parse_episodes  # noqa: E402
 
 REPO = "datasets/yifengzhu-hf/LIBERO-datasets/libero_90"
 OUT = HERE / "outputs" / "demos"

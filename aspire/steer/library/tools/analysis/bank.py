@@ -1,6 +1,6 @@
-"""Activation banks over saved episodes (wraps steer.interp) with real-token language segments.
+"""Activation banks over saved episodes (wraps tools/analysis/interp.py) with real-token language segments.
 
-The prefix is always 177 tokens (language padded to 48); steer.interp averages 'lang' over all 48 positions (padding
+The prefix is always 177 tokens (language padded to 48); interp.py averages 'lang' over all 48 positions (padding
 included). build() here averages over the instruction's real tokens only (tools.analysis.analysis.spans), plus per-token keys:
   "vlm<L>:tok<k>"   activation at language token k (k-th token of the instruction), when all instructions have >= k+1 tokens
   "vlm<L>:last"     the last instruction token (the newline), "vlm<L>:first" the first instruction token
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from steer.interp import Bank, neuron_acts
+from tools.analysis.interp import Bank, neuron_acts
 from tools.analysis.analysis import spans
 
 

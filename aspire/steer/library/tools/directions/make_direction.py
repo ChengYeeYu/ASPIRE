@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Store a steering direction (all layers of one site) from recorded rollouts (scripts/record.py).
+"""Store a steering direction (all layers of one site) from recorded rollouts (library/tools/directions/record.py).
 
-  .venv/bin/python scripts/make_direction.py --name goal3_success --record libero_goal__3 --kind success --where vlm
-  .venv/bin/python scripts/make_direction.py --name goal1_unswap --record libero_goal_swap__1 --kind shift:libero_goal__1 --where vlm
+  .venv/bin/python library/tools/directions/make_direction.py --name goal3_success --record libero_goal__3 --kind success --where vlm
+  .venv/bin/python library/tools/directions/make_direction.py --name goal1_unswap --record libero_goal_swap__1 --kind shift:libero_goal__1 --where vlm
 
 success: successful minus failed episodes of the recording.   shift:<recording>: that recording minus this one.
 """
@@ -15,9 +15,9 @@ from pathlib import Path
 
 import torch
 
-HERE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(HERE))
-from steer.directions import shift_direction, success_direction  # noqa: E402
+HERE = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(HERE), str(HERE / "library")]
+from tools.directions.directions import shift_direction, success_direction  # noqa: E402
 from steer.library import save_direction  # noqa: E402
 
 

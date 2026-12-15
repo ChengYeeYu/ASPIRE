@@ -1,4 +1,4 @@
-"""Short LoRA adapters on the frozen SmolVLA, trained on saved episodes (scripts/run_program.py --save-obs), loaded as separate
+"""Short LoRA adapters on the frozen SmolVLA, trained on saved episodes (scripts/pipeline/run_program.py --save-obs), loaded as separate
 modules and removed after use, so the base weights never change.
 
     lora = attach(policy, targets=("q_proj", "v_proj"), where="expert", rank=8)     # adds adapter layers (zero-initialised)

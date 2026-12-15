@@ -3,7 +3,7 @@
     snapshot("verify canon_rewrite")  -> "v007" (a new version only when the content changed)
     current()                          -> {"version": "v007", "hash": "...", ...}
     restore("v003", dest)              -> copy of that library (e.g. to evaluate an old library on new tasks)
-Every evaluation records the library hash it ran with (scripts/run_program.py), so results stay tied to a version.
+Every evaluation records the library hash it ran with (scripts/pipeline/run_program.py), so results stay tied to a version.
 """
 
 from __future__ import annotations

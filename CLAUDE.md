@@ -7,7 +7,7 @@ This branch contains only the Code-as-Steering workspace. Use `aspire/steer` as 
 
 ```bash
 cd aspire/steer
-.venv/bin/python scripts/run_program.py --program none --suite libero_goal_lan --task 7 --episodes 0-4
+.venv/bin/python scripts/pipeline/run_program.py --program none --suite libero_goal_lan --task 7 --episodes 0-4
 ```
 
 Core harness files (`steer/`) follow the style rules in [`refactor.txt`](refactor.txt): no run results in core files,

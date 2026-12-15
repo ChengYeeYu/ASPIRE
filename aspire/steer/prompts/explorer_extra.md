@@ -19,7 +19,7 @@ mechanism. Targets, in order of priority:
 3. A DEDICATED TASK PATH (the Kinetix analogue). Session 6 found that a new task mostly changes how the expert reads the
    (wrist) image, and that one-demo edits damage some tasks. Write a small separate path (a few units per layer) that detects
    the new task (instruction words and scene) and injects the task change only then, so old tasks are untouched by design.
-   Evaluate with scripts/adapt.py --demos 1 --internal --damage against --entry demolora and --entry demolora_b (one-demo LoRA
+   Evaluate with scripts/pipeline/adapt.py --demos 1 --internal --damage against --entry demolora and --entry demolora_b (one-demo LoRA
    with the better recipe of session 6: the fair baseline).
 RULES FOR THIS SESSION: report for every program the fraction of weights changed, which components, and why; open-loop demo
 replay (E109) is allowed only in ablations (tags starting with abl_), because it depends on LIBERO's near-identical start
@@ -37,7 +37,7 @@ SESSION 6 FOCUS (from the operator): WEIGHT PROGRAMMING OF THE VLA. Read the SES
 knowledge/meta_learning.md and knowledge/action_expert.md first. Session 5 reached 17 -> 82/130 on new tasks, mostly by
 choosing a trained INSTRUCTION whose execution contains the new goal (text-level retrieval). That is not what we want to show.
 This session the adaptation must end INSIDE THE NETWORK:
-- THE INTERNAL-ONLY RULE (enforced by the harness: scripts/adapt.py --internal, run_program.py --internal). The program that
+- THE INTERNAL-ONLY RULE (enforced by the harness: scripts/pipeline/adapt.py --internal, run_program.py --internal). The program that
   adapt(env) returns may change weights and activations only: steering vectors, neuron/head edits, closed-form weight edits,
   adapters, hypernetwork outputs, activation-dependent switching. The instruction reaches the VLA unchanged (setting
   ctx.instruction raises), the program only gets a copy of the observation, on_step may not replace actions, and ctx.patch only
@@ -46,7 +46,7 @@ This session the adaptation must end INSIDE THE NETWORK:
   ADAPTATION anything may generate data (instruction retrieval, counterfactual frames, the knobs, demonstrations): text-level
   tricks become teachers whose behaviour must then be compiled into the weights.
 - A SPECIFICATION CHANNEL: every LIBERO-90 task now has replayed human demonstrations (env.demos; outputs/demos/libero_90__<t>/
-  demo_<k>.npz, same format as --save-obs episodes; *_task suites have none). Run scripts/adapt.py with --demos 1 (one-shot) and
+  demo_<k>.npz, same format as --save-obs episodes; *_task suites have none). Run scripts/pipeline/adapt.py with --demos 1 (one-shot) and
   --demos 3. The built-in baseline --entry demolora (LoRA on the demos, fixed recipe) is the standard one-shot fine-tuning to
   beat; also --entry selfimit and --entry frozen. A single-demo LoRA already solves some tasks (libero_90 0: 0/3 -> 3/3), so
   the claim to earn is: the library compiles a demonstration (or a retrieved teacher) into the weights BETTER than plain
@@ -77,9 +77,9 @@ META-TEST (held out: never record, run, look at or adapt on these; evaluated onl
 - libero_90 scenes: KITCHEN_SCENE2, KITCHEN_SCENE5, KITCHEN_SCENE8, LIVING_ROOM_SCENE2, LIVING_ROOM_SCENE5, STUDY_SCENE2 (every libero_90 task in these scenes)
 - libero_goal_task 2, libero_goal_task 3, libero_goal_task 5, libero_goal_task 6, libero_goal_task 7, libero_goal_task 8, libero_spatial_task 1, libero_spatial_task 3, libero_spatial_task 5, libero_spatial_task 6, libero_spatial_task 7, libero_spatial_task 8, libero_spatial_task 9, libero_object_task 0, libero_object_task 3, libero_object_task 7, libero_10_task 0, libero_10_task 3, libero_10_task 4, libero_10_task 7, libero_10_task 9
 - THE DELIVERABLE is library/adapt.py: adapt(env) -> program, the procedure that adapts the frozen VLA to a new task with 20
-  simulator episodes (read its docstring and scripts/adapt.py). It sees only the instruction and the outcomes of the episodes it
+  simulator episodes (read its docstring and scripts/pipeline/adapt.py). It sees only the instruction and the outcomes of the episodes it
   runs (programs run blind: no suite, task id or task name). Measure it on meta-train tasks with
-    .venv/bin/python scripts/adapt.py --entry library/adapt.py --tag <name> --tasks libero_90:3 libero_goal_task:0 ...
+    .venv/bin/python scripts/pipeline/adapt.py --entry library/adapt.py --tag <name> --tasks libero_90:3 libero_goal_task:0 ...
   (held-out initial states 20-29 of meta-train tasks are fine for this outer loop) and compare with the built-in baselines
   --entry frozen and --entry selfimit (frozen rollouts -> LoRA on its own successes, no steering); results in
   outputs/adapt/RESULTS.md. The operator will run the final evaluation on meta-test (20-49) with a frozen copy of the library.
@@ -131,7 +131,7 @@ steerlib/README.md, INDEX.md first). Session 1 found working text rewrites, laye
 session should go beyond them, toward smarter internal interventions found by real search:
 - COMBINATIONS: compose interventions (lexical edit + neuron group + adapter + steering vector + state frame) and measure whether
   they add up, interfere or unlock tasks none solves alone (goal_lan 3 and 5, goal_swap, spatial_swap 1/3/6/8, spatial_lan 0).
-- GROUPS AND CIRCUITS: neuron groups (steer/interp.py clusters, interaction/synergy, downstream connections), edits of a whole
+- GROUPS AND CIRCUITS: neuron groups (library/tools/analysis/interp.py clusters, interaction/synergy, downstream connections), edits of a whole
   circuit rather than one neuron; group-level levers for the target position, the object identity and the phase.
 - MULTIPLE ADAPTERS: several small adapters (per skill, per phase, per object) in an AdapterBank (steer/lora.py), switched per
   chunk by activation-keyed retrieval; distil verified programs into adapters; compare against a single adapter.

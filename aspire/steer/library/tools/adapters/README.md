@@ -43,7 +43,7 @@ Write-ups: [`skills/action_expert.md`](../../skills/action_expert.md), [`skills/
 | program | what | env |
 |---|---|---|
 | `run_adapter.py` | attach a stored adapter from `assets/` (e.g. `kbdistil_swap2_expert`: spatial_swap 2 held-out 28/30) | `STEER_ADAPTER` |
-| `adapt_routed.py` | adaptation entry: routed LoRA (`scripts/adapt.py --entry library/tools/adapters/adapt_routed.py`) | — |
+| `adapt_routed.py` | adaptation entry: routed LoRA (`scripts/pipeline/adapt.py --entry library/tools/adapters/adapt_routed.py`) | — |
 
 ## Assets
 

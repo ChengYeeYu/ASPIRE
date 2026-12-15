@@ -37,7 +37,7 @@ reusable code, and reuse them on new tasks, getting close to what one-shot fine-
 
 Held-out: initial states 20-49, 30 episodes per task, Fisher test; see `library/INDEX.md`. The agent's own summary is in
 `library/notes/SUMMARY.md` (session-4 block first), how the action expert works is in `library/knowledge/action_expert.md`,
-and the logbook of every run is `reports/activity/latest.html`.
+and the logbook of every run is `experiments/activity/latest.html`.
 
 Session 4: **one general program for swapped layouts, no task id** (`place_bank8.py`). It reads the plate's location
 from the policy's own vision features, then picks a known layout's adapter, or a phase-gated "place memory" adapter plus a
@@ -55,7 +55,7 @@ knob controller toward the found plate.
 - Mechanisms: a foreign adapter drops the bowl because it carries its layout's carry height. Levers stall far from memory
   because each plan's executed first 10 steps pull back toward the memorised spot while the endpoint moves. Once holding, the
   place memory barely depends on the instruction.
-- **Correction (verification confound, fixed):** until now `scripts/verify.py` ran the frozen arm with 50-step replanning while
+- **Correction (verification confound, fixed):** until now `scripts/pipeline/verify.py` ran the frozen arm with 50-step replanning while
   most programs replan every 10. On the swapped layouts this changes nothing, since frozen is 0-1/30 either way. On trained
   layouts the frozen policy with 10-step replanning scores 29, 18, 25, 25 of 30 on `libero_spatial` 2, 4, 7, 8. So the
   retrieval banks do no harm there and give no gain (27, 19, 26, 25), and the promotion of `place_bank` on `libero_spatial` 8
@@ -104,38 +104,63 @@ still untouched), then an equal-budget LoRA baseline for sample efficiency.
 
 ## Layout
 
-| path | what |
+```
+steer/              core package: imported by everything, changed rarely
+scripts/pipeline/   command-line tools of the evaluation pipeline (run, verify, baseline, adapt, demos, split, tables)
+scripts/agent/      drivers of the research agent (explore, agent_round, compare_library, activity)
+library/            what the agent builds: skills/ (what works), tools/<method>/ (code, run_* programs, assets/)
+experiments/        one folder per session/run (what went wrong, versions, findings) + activity/ (agent timelines)
+prompts/            agent instructions
+tc1/                SLURM scripts for the NTU TC1 cluster
+doc/                design document
+outputs/            results (gitignored)
+```
+
+**Core (`steer/`)**
+
+| file | what |
 |---|---|
-| `setup_env.sh` | creates `.venv`: a copy of `../sim/.venv-libero` (torch cu128, LIBERO-PRO, robosuite) plus `lerobot[smolvla]` and `peft` |
-| `steer/rollout.py` | episode loop identical to lerobot's LIBERO eval; programs, introspection, traces and saved observations plug in here |
-| `steer/hooks.py` | additive steering on MLP outputs (VLM and action-expert layers) and activation recording |
-| `steer/introspect.py` | per-chunk internals: attention shares per segment, MLP norms, projections |
-| `steer/directions.py`, `steer/library.py` | contrast directions; the program API (`Context`), direction files, program loading, weight check |
-| `steer/lab.py` | offline lab: chunk prediction, capture, edit and swap activations; `Neurons`: attribution patching, dosed pushes |
-| `steer/interp.py` | classic interpretability: activation bank over saved episodes, neuron selectivity (AUROC / correlation), max-activating examples, linear probes (grouped by episode), word-selective neurons |
-| `steer/lora.py` | LoRA adapters: attach, train on saved episodes, save, load, detach |
-| `scripts/baseline.py` | frozen success rate per task |
-| `scripts/record.py`, `make_direction.py`, `sweep.py`, `pilot.py` | record activations, build directions, fixed layer x strength sweeps |
-| `scripts/run_program.py` | evaluate a program (or `none`) on development episodes; `--trace`, `--save-obs` |
-| `scripts/verify.py` | held-out verification (episodes 20-49), Fisher test, promotion into the library |
-| `scripts/explore.py` | runs the research agent unattended and verifies what it submits |
-| `scripts/agent_round.py` | one ASPIRE-style round on one task |
-| `scripts/tables.py` | LaTeX tables for the design document (baseline, sweeps, verified results) |
-| `scripts/compare_library.py` | library-transfer comparison: seed vs grown library on unseen tasks, isolated arm copies |
-| `prompts/explorer.md`, `prompts/agent.md` | agent instructions |
-| `library/` | `steerlib/` (code + README index), `directions/`, `adapters/`, `programs/`, `tools/`, `notes/` (JOURNAL.md), `INDEX.md`, `LITERATURE.md`, `LITERATURE_REVIEW.md` |
-| `doc/` | design document |
-| `reports/activity/` | activity logbook: `activity_<library version>.html` (one per version) and `latest.html`, built by `scripts/activity.py` |
-| `outputs/` | results (gitignored) |
+| `rollout.py` | episode loop identical to lerobot's LIBERO eval; programs, introspection, traces and saved observations plug in here; `parse_episodes` |
+| `library.py` | the program API (`Context`), program loading, direction files, weight check |
+| `hooks.py` | additive steering on MLP outputs (VLM and action-expert layers) and activation recording |
+| `introspect.py` | per-chunk internals: attention shares per segment, MLP norms, projections |
+| `lab.py` | offline lab: chunk prediction, capture, edit and swap activations; `Neurons`: attribution patching, dosed pushes |
+| `lora.py` | LoRA adapters: attach, train on saved episodes, save, load, detach; `AdapterBank` |
+| `versions.py` | content-addressed library snapshots under `outputs/library_versions/` |
+
+**Pipeline (`scripts/pipeline/`)**
+
+| file | what |
+|---|---|
+| `run_program.py` | evaluate a program (or `none`) on development episodes; `--trace`, `--save-obs` |
+| `verify.py` | held-out verification (episodes 20-49), Fisher test, row in `library/INDEX.md` |
+| `baseline.py` | frozen success rate per task |
+| `adapt.py` | meta-learning harness: an adaptation entry (`library/adapt.py`, ...) on new tasks with a fixed budget |
+| `demos.py`, `meta_split.py` | LIBERO-90 demonstrations; fixed meta-train / meta-test split |
+| `baselines/` | self-imitation LoRA baseline (no steering) |
+| `tables.py` | LaTeX tables for the design document |
+
+**Agent (`scripts/agent/`)**
+
+| file | what |
+|---|---|
+| `explore.py` | runs the research agent unattended and verifies what it submits |
+| `agent_round.py` | one ASPIRE-style round on one task |
+| `compare_library.py` | library-transfer comparison: seed vs grown library on unseen tasks, isolated arm copies |
+| `activity.py` | timeline of what the agent did → `experiments/activity/` |
+
+Method code that used to live in `steer/` and `scripts/` is now in the library: steering directions (`record`, `make_direction`,
+`sweep`, `pilot`, `directions`) in `library/tools/directions/`, `interp.py` in `library/tools/analysis/`, the rank-one edit
+`edit.py` in `library/tools/language/`.
 
 ## Quick start
 
 ```bash
 ./setup_env.sh
-.venv/bin/python scripts/baseline.py --suites libero_goal libero_goal_lan --episodes 10
-.venv/bin/python scripts/run_program.py --program none --suite libero_goal_lan --task 7 --episodes 0-9 --trace --save-obs
-.venv/bin/python scripts/explore.py --hours 8          # research agent + verification
-.venv/bin/python scripts/tables.py && (cd doc && ~/miniconda3/envs/tex/bin/tectonic code_as_steering.tex)
+.venv/bin/python scripts/pipeline/baseline.py --suites libero_goal libero_goal_lan --episodes 10
+.venv/bin/python scripts/pipeline/run_program.py --program none --suite libero_goal_lan --task 7 --episodes 0-9 --trace --save-obs
+.venv/bin/python scripts/agent/explore.py --hours 8          # research agent + verification
+.venv/bin/python scripts/pipeline/tables.py && (cd doc && ~/miniconda3/envs/tex/bin/tectonic code_as_steering.tex)
 ```
 
 Safety: generated code runs with full Python access (see the top-level `CLAUDE.md`).

@@ -3,7 +3,7 @@
 library (before any agent work) and once with a grown library version. Arms run one after the other in isolated copies of the
 project (outputs/compare/<name>/<arm>/: own library, outputs and verification index; the .venv is shared).
 
-  .venv/bin/python scripts/compare_library.py --name object_lan --version v003 --hours 2 \
+  .venv/bin/python scripts/agent/compare_library.py --name object_lan --version v003 --hours 2 \
       --targets libero_object_lan:3 libero_object_lan:7
 
 Result: each arm's library/INDEX.md (held-out verification), JOURNAL.md, and outputs/compare/<name>/summary.md.
@@ -18,7 +18,7 @@ import tarfile
 import io
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[2]
 SEED_COMMIT = "faf67ec"        # library as it was when the first research agent started (seed steerlib, example, literature)
 
 
@@ -65,7 +65,7 @@ def main() -> None:
             make_arm(dest, source)
         (dest / "prompts" / "explorer_extra.md").write_text(extra)
         print(f"arm {arm} ({source}) in {dest}", flush=True)
-        subprocess.run([str(dest / ".venv" / "bin" / "python"), "scripts/explore.py", "--hours", str(a.hours),
+        subprocess.run([str(dest / ".venv" / "bin" / "python"), "scripts/agent/explore.py", "--hours", str(a.hours),
                         "--session", f"compare-{a.name}-{arm}", "--max-restarts", "3"], cwd=dest, check=False)
     lines = [f"# Library comparison {a.name}", "", f"targets: {targets}; budget {a.hours} h per arm; grown library {a.version}", ""]
     for arm in ("seed", "library"):

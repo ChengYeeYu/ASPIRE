@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Success rate of the frozen SmolVLA per task.
 
-  .venv/bin/python scripts/baseline.py --suites libero_goal libero_goal_swap --tasks 0 1 2 --episodes 10
+  .venv/bin/python scripts/pipeline/baseline.py --suites libero_goal libero_goal_swap --tasks 0 1 2 --episodes 10
 
 Writes outputs/baseline/<suite>__<task_id>.json (one per task, skipped when it exists) and prints a table.
 """
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 os.environ.setdefault("MUJOCO_GL", "egl")
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(HERE))
 from steer.rollout import Policy, load_task, make_env, run_episode  # noqa: E402
 

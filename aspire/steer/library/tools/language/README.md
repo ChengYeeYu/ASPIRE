@@ -11,6 +11,7 @@ slide, sentence-initial "place", possessives) are represented like unrelated obj
 | `canon.py` | `canonical(instr, exclude=(suite, task), w, version)` | noisy-channel rewrite into the training dialect: argmax w·prior(c) + log P(x\|c) + log P(c\|x). Content words kept; only verb slots and function words change; the target's twin task is excluded from the dialect |
 | | `Dialect(exclude)`, `possessive`, `frame_fill`, `coord_article`, `completions`, `snap_tail` | dialect n-gram model and general English rules used by the rewrite |
 | | settings `SCORER["name"]`, `PRIOR["kind"]`, `MULTI` | scorer LM (SmolVLM2-500M default; Llama-2-7B for v4+), prior variant, multi-word handling |
+| `edit.py` | `rank_one(W, k, v_target, C)`, `multi(W, K, V, C)`, `key_covariance(keys)` | the ROME / MEMIT edit that `lexedit.py` uses (was `steer/edit.py`) |
 | `lexedit.py` | `align(x, c)`, `collect/fit(lab, obs, x, c, L)`, `apply_ctx(ctx, delta, L)` | ROME-style multi-pair closed-form edit of VLM layer L's `down_proj`: the unknown word's key writes the known word's value. Text unchanged |
 | `residual.py` | `record`, `patch`, `add`, `install(ctx, spec)` | record / replace / add the VLM residual stream at chosen token positions (prefix pass) |
 

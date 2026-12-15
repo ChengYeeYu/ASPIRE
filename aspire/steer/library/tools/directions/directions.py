@@ -1,4 +1,4 @@
-"""Steering directions from recorded activations (scripts/record.py)."""
+"""Steering directions from recorded activations (library/tools/directions/record.py)."""
 
 from __future__ import annotations
 

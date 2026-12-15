@@ -1,4 +1,4 @@
-"""The steering library: named directions (library/directions/*.pt) and steering programs (library/programs/*.py).
+"""The steering library: named directions (library/tools/directions/assets/*.pt) and steering programs (library/tools/<method>/run_*.py, library/auto.py).
 
 A direction file holds, for one site ("vlm" or "expert"), a unit vector per layer and the spread of activations along it:
   {"where": str, "unit": (layers, width) tensor, "spread": (layers,) tensor, "source": str}
@@ -24,11 +24,11 @@ ROOT = Path(__file__).resolve().parents[1] / "library"
 
 
 def load_direction(name: str) -> dict:
-    return torch.load(ROOT / "directions" / f"{name}.pt")
+    return torch.load(ROOT / "tools" / "directions" / "assets" / f"{name}.pt")
 
 
 def save_direction(name: str, where: str, unit: torch.Tensor, spread: torch.Tensor, source: str) -> Path:
-    path = ROOT / "directions" / f"{name}.pt"
+    path = ROOT / "tools" / "directions" / "assets" / f"{name}.pt"
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"where": where, "unit": unit.float(), "spread": spread.float(), "source": source}, path)
     return path
@@ -48,8 +48,6 @@ class Context:
     ctx.instruction  the instruction given to the VLA; a program may rewrite it
     ctx.log(key, value)   anything JSON-serialisable (tensors are converted); stored in the episode trace
     ctx.memory       a dict kept for the episode;  ctx.task: suite, task_id, instruction (no benchmark task name)
-    A program may also load a whole composite ("Frankenstein") model for the episode: any saved combination of weight deltas,
-    transplants, adapters and steering vectors (steer/composite.py, library/composites/).
     Anything may be changed during the episode (weights, model code, inputs, outputs); everything is restored afterwards, and the
     evaluator checks the weights are back to the frozen ones (edits made outside edit_weights must be undone in on_end).
     """

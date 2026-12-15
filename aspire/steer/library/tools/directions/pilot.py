@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """First steering pilot: does pulling a perturbed task's representation towards the trained one raise success?
 
-  .venv/bin/python scripts/pilot.py --trained libero_goal --perturbed libero_goal_lan
+  .venv/bin/python library/tools/directions/pilot.py --trained libero_goal --perturbed libero_goal_lan
 
 Picks the task with the largest drop from the trained to the perturbed suite (outputs/baseline), records 20 episodes of both
 (episodes 0-19), stores the shift direction (trained minus perturbed, VLM and expert sites), then sweeps layer x strength on
@@ -16,7 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[3]
 PY = str(HERE / ".venv" / "bin" / "python")
 
 
@@ -44,12 +44,12 @@ def main() -> None:
         task = max(drops, key=drops.get)
         print(f"task {task}: trained {rate(a.trained, task):.2f}, perturbed {rate(a.perturbed, task):.2f}")
     for suite in (a.trained, a.perturbed):
-        run("scripts/record.py", "--suite", suite, "--task", str(task), "--episodes", "0-19")
+        run("library/tools/directions/record.py", "--suite", suite, "--task", str(task), "--episodes", "0-19")
     for where in a.where:
         name = f"{a.perturbed}_{task}_shift_{where}"
-        run("scripts/make_direction.py", "--name", name, "--record", f"{a.perturbed}__{task}",
+        run("library/tools/directions/make_direction.py", "--name", name, "--record", f"{a.perturbed}__{task}",
             "--kind", f"shift:{a.trained}__{task}", "--where", where)
-        run("scripts/sweep.py", "--suite", a.perturbed, "--task", str(task), "--direction", f"shift:{a.trained}",
+        run("library/tools/directions/sweep.py", "--suite", a.perturbed, "--task", str(task), "--direction", f"shift:{a.trained}",
             "--where", where, "--layers", *map(str, a.layers), "--strengths", *map(str, a.strengths), "--episodes", "20-39")
 
 

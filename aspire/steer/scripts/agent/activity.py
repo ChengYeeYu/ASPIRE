@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build a zoomable timeline of everything the research agent did (reports/activity/activity_<library version>.html, plus
-reports/activity/latest.html).
+"""Build a zoomable timeline of everything the research agent did (experiments/activity/activity_<library version>.html, plus
+experiments/activity/latest.html).
 
-  .venv/bin/python scripts/activity.py
+  .venv/bin/python scripts/agent/activity.py
 
 Sources: the agent's Claude Code transcripts (~/.claude/projects/<this folder>/*.jsonl: every shell command, file write and its
 output), the explorer log (held-out verifications), the library version manifest, the lab scripts and the journal. Each event
@@ -18,8 +18,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
 
-HERE = Path(__file__).resolve().parents[1]
-REPORTS = HERE / "reports" / "activity"
+HERE = Path(__file__).resolve().parents[2]
+REPORTS = HERE / "experiments" / "activity"
 TRANSCRIPTS = Path.home() / ".claude" / "projects" / ("-" + str(HERE).strip("/").replace("/", "-"))
 LOCAL = timezone(timedelta(hours=8))
 sys.path.insert(0, str(HERE))
@@ -136,7 +136,7 @@ def simulator_runs() -> list[dict]:
         k = sum(e.get("success", False) for e in d.get("episodes", []))
         prog, suite, task = d.get("program", f.parent.parent.name), d.get("suite", ""), d.get("task", "")
         out.append({"t": t1 - secs, "end": t1, "kind": "sim", "lane": thread(f"{prog} {suite}"),
-                    "title": f"{prog} on {suite} {task}: {k}/{len(eps)}", "cmd": f"scripts/run_program.py --program {prog} "
+                    "title": f"{prog} on {suite} {task}: {k}/{len(eps)}", "cmd": f"scripts/pipeline/run_program.py --program {prog} "
                     f"--suite {suite} --task {task} --episodes {min(eps, default=0)}-{max(eps, default=0)}",
                     "out": "", "program": prog, "suite": suite, "task": str(task),
                     "episodes": f"{min(eps, default=0)}-{max(eps, default=0)}", "success": rate})
@@ -237,7 +237,7 @@ def main() -> None:
             "lanes": [{"key": k, "name": n} for k, n, _ in THREADS], "items": items}
     version = (current() or {}).get("version", "v000")
     data["library_version"] = version
-    template = (HERE / "scripts" / "activity_template.html").read_text()
+    template = (HERE / "scripts" / "agent" / "activity_template.html").read_text()
     page = template.replace("/*DATA*/null", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     REPORTS.mkdir(parents=True, exist_ok=True)
     out = REPORTS / f"activity_{version}.html"         # one page per library version; latest.html is the newest

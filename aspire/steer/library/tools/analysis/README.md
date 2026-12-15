@@ -6,7 +6,8 @@ Tools to find out where something lives in the network before writing an interve
 | file | API | what |
 |---|---|---|
 | `analysis.py` | `load()`, `tokens(instr)`, `spans(instr)`, `path(chunk)`, `summary`, `dist` | (policy, Lab, Neurons) on the GPU; prefix token slices (177 tokens: image 0:64, wrist 64:128, lang 128:128+n, state 176); chunk displacement (0.0095 m per action unit per step) |
-| `bank.py` | `build(lab, files, layers, where, extra_labels)` | activation banks over saved episodes with real-token language segments and custom labels (for probes, `steer/interp.py`) |
+| `interp.py` | `Bank` (build, selectivity, max-activating, probes), `neuron_acts`, `word_neurons`, `clusters`, `interaction`, `downstream` | classic interpretability over an activation bank (was `steer/interp.py`) |
+| `bank.py` | `build(lab, files, layers, where, extra_labels)` | activation banks over saved episodes with real-token language segments and custom labels (for probes, `library/tools/analysis/interp.py`) |
 | `attention.py` | `patch(m, bias_fn, record)`, `patch_ctx(ctx, bias_fn)`, `segment_bias(...)` | add a logit bias per (layer, query range, key range); record attention |
 
 Gates, interventions, frame grids and the background launcher are in [`../helpers`](../helpers/README.md).

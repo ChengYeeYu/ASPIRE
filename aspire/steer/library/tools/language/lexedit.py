@@ -2,7 +2,7 @@
 
 E15: the action expert reads a verb through the verb token's own KV entries at every VLM layer; the rest of the sentence does
 not carry it. Patching the verb token's residual right after layer 0 with the rewrite's residual restores ~96% of the rewrite's
-behaviour. So: rank-one / multi-pair edit (steer.edit) of layer L's MLP down projection such that, for the unknown token's key
+behaviour. So: rank-one / multi-pair edit (tools/language/edit.py) of layer L's MLP down projection such that, for the unknown token's key
 (its neuron activations in context), the layer writes  v* = h_out(rewrite)[pos] - h_mid(paraphrase)[pos], i.e. the residual
 leaving layer L becomes the known word's residual. Keys/values from a few observations (sample efficiency = n observations).
 The mapping unknown -> known word comes from a general rule (tools.language.canon), never from the target's original wording.
@@ -13,7 +13,7 @@ import difflib
 
 import torch
 
-from steer import edit as E
+from tools.language import edit as E
 from tools.analysis import analysis as A
 
 

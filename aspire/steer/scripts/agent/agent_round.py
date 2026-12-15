@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """One agent round on a target task: a Claude session (tmux) searches for a steering program on development episodes, then
-the best program is verified on held-out episodes (scripts/verify.py). Procedure (prompts/agent.md): 3 candidates, up to
+the best program is verified on held-out episodes (scripts/pipeline/verify.py). Procedure (prompts/agent.md): 3 candidates, up to
 --repairs repairs from traces, then the agent moves what worked into library/steerlib/ (code), directions and notes.
 
-  .venv/bin/python scripts/agent_round.py --suite libero_goal_lan --task 4 --repairs 6
+  .venv/bin/python scripts/agent/agent_round.py --suite libero_goal_lan --task 4 --repairs 6
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1]
+HERE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(HERE))
 from steer.rollout import load_task  # noqa: E402
 
@@ -69,7 +69,7 @@ def main() -> None:
     subprocess.run(["tmux", "kill-session", "-t", session], capture_output=True)
     program = best.read_text().strip()
     if program and program != "none":
-        subprocess.run([str(HERE / ".venv" / "bin" / "python"), "scripts/verify.py", "--program", program,
+        subprocess.run([str(HERE / ".venv" / "bin" / "python"), "scripts/pipeline/verify.py", "--program", program,
                         "--suite", a.suite, "--task", str(a.task)], cwd=HERE, check=True)
     else:
         print("the agent found nothing better than the frozen VLA")
