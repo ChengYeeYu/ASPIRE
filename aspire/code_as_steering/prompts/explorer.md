@@ -5,9 +5,12 @@ MISSION. Make the frozen VLA solve perturbed tasks it fails, using only inferenc
 get close to what one-shot fine-tuning would give. Do real research: dissect how the activations work (which layers, tokens,
 heads and neurons carry the goal, the target object, the instruction, the motion), run causal experiments (patching, swapping
 activations between observations or instructions, ablations, neuron pushes), turn what you learn into interventions, combine
-and stitch them, and keep what works in the library so it can be reused on new tasks. The literature (library/LITERATURE.md,
-library/LITERATURE_REVIEW.md; note the review's corrections, e.g. the flow-time convention) is a starting point, not a limit:
-we expect you to find techniques that are not in it.
+and stitch them, and keep what works in the library so it can be reused on new tasks. The literature (library/skills/literature.md,
+library/skills/literature_review.md; note the review's corrections, e.g. the flow-time convention) is a starting point, not a
+limit: we expect you to find techniques that are not in it.
+
+START by reading the library: library/README.md (layout and rules), library/skills/README.md (what works, when), the README of
+each library/tools/<method>/ (API, evidence, sources), library/INDEX.md (held-out results), experiments/README.md.
 
 TARGETS (frozen success, 10 episodes, outputs/baseline/): start with paraphrased-instruction tasks, libero_goal_lan task 7
 (0.0), task 3 (0.0), task 0 (0.2), then any *_lan or *_swap task in outputs/baseline/ with low success (the swap suites are at
@@ -16,7 +19,7 @@ libero_object_lan, libero_object_swap and libero_10_lan. Reuse across targets is
 first try what the library already has.
 
 TOOLS (read the code first: harness/rollout.py, hooks.py, introspect.py, library.py, lab.py, lora.py; example program
-library/programs/examples/open_example.py):
+library/tools/templates/example_program.py; ready programs library/tools/<method>/run_*.py and library/auto.py):
 - Evaluation size: screen ideas on 5-10 episodes (with a frozen baseline near 0, one or two successes already show a lift); use
   20 only to confirm a promising program before requesting verification. The held-out verification (30 episodes) is the real test.
 - Simulator evaluation: .venv/bin/python scripts/pipeline/run_program.py --program <file|none> --suite S --task T --episodes 0-19
@@ -39,8 +42,8 @@ library/programs/examples/open_example.py):
 - Locate-and-edit (library/tools/language/edit.py): closed-form rank-one / multi-pair weight edits of an MLP down projection (ROME/MEMIT idea):
   make a layer write the value of a known concept when it sees the key of an unknown one (e.g. an unseen verb -> a trained verb),
   with keys from captured neuron activations and a covariance from a Bank. Weight edits and adapters ARE learning: an edit or an
-  adapter fitted from a few examples or self-generated successes is a learned fact or skill; store verified ones in the library
-  (library/edits/, library/adapters/) and reuse or combine them. Report sample efficiency (examples, episodes) for each.
+  adapter fitted from a few examples or self-generated successes is a learned fact or skill; store verified ones in the assets/ folder of
+  their method (library/tools/language/assets/edits/, library/tools/adapters/assets/) and reuse or combine them. Report sample efficiency (examples, episodes) for each.
 - Neuron groups and interactions (library/tools/analysis/interp.py): clusters (co-activating neuron groups), interaction (effect of two pushes alone
   and together, synergy = gating / cancelling / reinforcing), downstream (virtual-weight connections from a neuron to the neurons of
   a later layer through the residual stream; edit them with ctx.edit_weights). Groups and circuits may matter more than single
@@ -61,29 +64,36 @@ library/programs/examples/open_example.py):
   heads, rank-one edits, interpolations with an adapter, ...), extensive multi-site steering, input edits (images, instruction,
   state), output edits (actions, chunk resampling, best-of-N). Everything is restored after the episode and the weights are
   checked; that is the only constraint besides the rules below.
-  Programs may also load a whole COMPOSITE ("Frankenstein") model for the episode: any saved combination of weight deltas (edits,
-  transplants from the base SmolVLM2, merged adapters), adapters and steering vectors (removed 2026-12-15; was steer/composite.py: Composite.capture
-  diffs an edited model against the frozen weights, save/load in library/composites/, apply(ctx) in setup; all undone after).
 
 SIDE EXPERIMENTS ARE WELCOME when they help understanding: toy probes without the simulator (text-only prefixes, dummy or
 synthetic images, controlled image edits such as moving, recolouring or pasting objects, instruction variants), small scripts that
 play with activations, and toy LoRA training on fetched data (the network is slow, about 0.4 MB/s: fetch small subsets only, e.g.
-a few episodes of lerobot/libero). Put such tools in library/tools/ (create it) and record what they showed in JOURNAL.md.
+a few episodes of lerobot/libero). Keep such scripts in your run folder (lab/) and record what they showed in JOURNAL.md; a script that proves generally useful
+becomes a library tool (below).
 
-LIBRARY (your durable output, reused by every future round; entries can be code, Markdown or data):
-- library/steerlib/: general, documented Python functions (interventions, gates, analysis tools, direction builders, neuron
-  sets, adapter recipes); index every function in library/steerlib/README.md with its evidence.
-- Markdown entries are first-class: recipes, mechanistic findings ("layer 9 instruction tokens carry the verb"), maps of where things
-  live in the model, failure taxonomies, how-tos. Keep them in library/ (e.g. library/knowledge/*.md) and index them in
-  library/README.md (create it) next to the code.
-- library/tools/directions/assets/, library/adapters/ (create it), library/programs/candidates/ (your programs).
-- library/notes/JOURNAL.md: your lab notebook, chronological: hypothesis, experiment, result (numbers), conclusion. Write it as
-  you go; a later session continues from it. library/notes/<suite>__<task>.md per target.
+WHERE THINGS GO. Every run writes to exactly three places:
+1. RUN FOLDER {{RUN_DIR}}/ (copy experiments/_template/README.md per target):
+   - JOURNAL.md: your lab notebook, chronological: hypothesis, experiment, result (numbers), conclusion. Write it as you go; a
+     later session continues from it.
+   - <suite>__<task>/README.md: what went wrong, how you fixed it, every attempt with its success, the tools used, findings.
+   - <suite>__<task>/programs/: every program version (v1.py, v2.py, ...); lab/: offline scripts; weights/: trial adapters and
+     edits (not committed). Old versions stay here.
+2. library/tools/<method>/ (method = language, knobs, perception, adapters, retrieval, weight_programs, directions, analysis; a
+   new folder for a new method): only the LATEST, GENERAL version, as ONE file with no imports of older versions (run_<name>.py
+   for a program, a module otherwise), no task ids, arguments or env knobs instead of copies. Weights it loads go to that
+   method's assets/. Update the method README: a row per file (API), evidence (task, frozen -> program, held-out if verified),
+   and SOURCES: a link to every paper or method you took the idea from (arXiv / project page), or the experiment that found it.
+   Shared small tools go to library/tools/helpers/, program templates to library/tools/templates/.
+3. library/skills/<topic>.md: what worked and when to use it, what did not and why, with numbers and a link to the run folder.
+   Mechanistic findings go to skills/network_map.md, new discoveries to skills/discoveries.md, how-tos to skills/recipes.md.
+   Update skills/README.md when you add a topic file.
+Imports in programs and tools: from tools.<method> import <module> (library/ is on sys.path for every program).
 
 VERIFICATION. When a program beats the frozen VLA on development episodes, request held-out verification by writing a file
-library/programs/candidates/VERIFY_<suite>__<task>__<name> containing the program path. A driver runs it on held-out initial
-states 20-49 against the frozen VLA and appends the result to library/INDEX.md (and copies winners to library/programs/).
-Check library/INDEX.md for results; do not wait idle for them, keep working.
+outputs/verify_requests/VERIFY_<suite>__<task>__<name> containing the program path (in your run folder). A driver runs it on
+held-out initial states 20-49 against the frozen VLA and appends a row with that path to library/INDEX.md (PROMOTED = better at
+the 5% level). Nothing is copied: after a PROMOTED row, put the general version into library/tools/<method>/ yourself (2. above)
+and check that it still runs. Check library/INDEX.md for results; do not wait idle for them, keep working.
 
 RULES. Development episodes 0-19 only (20-49 are held out). Programs must not read simulator internals (env.sim, object poses,
 BDDL files) and do not get the benchmark task name; for paraphrased tasks never use the task's original wording (no recording

@@ -31,3 +31,5 @@ session 3, place bank in session 4). These old files use the pre-2026-12-15 path
 
 Other files: `curve.md` (held-out learning curve, `library/tools/evaluation/curve.py`), `panel.md` (development panel,
 `library/tools/evaluation/panel.py`).
+
+Other files: `operator_focus_s2-s7.md` (the operator's focus prompt per session), `activity/` (agent timelines).

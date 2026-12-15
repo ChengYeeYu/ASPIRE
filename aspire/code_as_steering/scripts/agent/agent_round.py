@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """One agent round on a target task: a Claude session (tmux) searches for a steering program on development episodes, then
 the best program is verified on held-out episodes (scripts/pipeline/verify.py). Procedure (prompts/agent.md): 3 candidates, up to
---repairs repairs from traces, then the agent moves what worked into library/steerlib/ (code), directions and notes.
+--repairs repairs from traces, then the agent updates library/tools/<method>/ (code), library/skills/ (what worked) and its
+experiment folder experiments/<today>_round/<suite>__<task>/ (versions, findings). The agent writes BEST (program path) there.
 
   .venv/bin/python scripts/agent/agent_round.py --suite libero_goal_lan --task 4 --repairs 6
 """
@@ -46,12 +47,12 @@ def main() -> None:
     else:
         hint = f"the same task id in {trained}" if trained else "none"
     text = (HERE / "prompts" / "agent.md").read_text()
+    run = HERE / "experiments" / f"{time.strftime('%Y-%m-%d')}_round" / f"{a.suite}__{a.task}"
+    (run / "programs").mkdir(parents=True, exist_ok=True)
     for k, v in {"SUITE": a.suite, "TASK": str(a.task), "INSTRUCTION": task.instruction, "REPAIRS": str(a.repairs),
-                 "TRAINED_HINT": hint}.items():
+                 "TRAINED_HINT": hint, "RUN_DIR": str(run.relative_to(HERE))}.items():
         text = text.replace("{{" + k + "}}", v)
-    cand = HERE / "library" / "programs" / "candidates"
-    cand.mkdir(parents=True, exist_ok=True)
-    best = cand / f"BEST_{a.suite}__{a.task}"
+    best = run / "BEST"
     best.unlink(missing_ok=True)
     prompt = HERE / "outputs" / f"agent_{a.suite}__{a.task}.md"
     prompt.parent.mkdir(parents=True, exist_ok=True)

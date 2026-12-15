@@ -29,7 +29,7 @@ THREADS = [
     ("edits", "Edits and neurons", r"lexedit|lexfact|edit\.py|rank.one|neuron|attribut|levers|optimize_vector|patch|probe|bank|interp|jacobian|cluster|dose"),
     ("adapters", "Adapters", r"lora|adapter|selftrain|composite"),
     ("language", "Language", r"_lan|canon|paraphrase|rewrite|dialect|lm_probe|instruction|verb|token"),
-    ("library", "Library and tools", r"steerlib|knowledge|readme|journal|summary|panel|tools/|recipes|discover"),
+    ("library", "Library and tools", r"steerlib|knowledge|skills/|readme|journal|summary|panel|tools/|recipes|discover"),
 ]
 
 
@@ -195,21 +195,21 @@ def experiments() -> list[dict]:
 
 
 def program_uses(stem: str) -> list[str]:
-    """Library entries a program uses: steerlib modules it imports and library files it loads."""
-    for d in ("programs/candidates", "programs", "programs/probes"):
-        f = HERE / "library" / d / f"{stem}.py"
-        if f.exists():
-            src = f.read_text()
-            break
-    else:
+    """Library entries a program uses: tools modules it imports and assets it loads. Searches experiment programs and run_*
+    programs in library/tools/ (and the pre-2026-12-15 library/programs/ of replayed versions)."""
+    cands = [*sorted((HERE / "experiments").glob(f"**/programs/{stem}.py")), *sorted((HERE / "library" / "tools").glob(f"*/{stem}.py")),
+             *[HERE / "library" / d / f"{stem}.py" for d in ("programs/candidates", "programs", "programs/probes")]]
+    f = next((c for c in cands if c.exists()), None)
+    if f is None:
         return []
-    mods = set()
-    for m in re.finditer(r"from steerlib import ([A-Za-z_, ]+(?: as \w+)?(?:, [A-Za-z_]+(?: as \w+)?)*)", src):
-        mods |= {x.strip().split(" as ")[0] for x in m.group(1).split(",") if x.strip()}
-    mods |= set(re.findall(r"steerlib\.(\w+)", src))
-    uses = sorted(f"steerlib/{m}.py" for m in mods if (HERE / "library" / "steerlib" / f"{m}.py").exists())
-    uses += sorted(set(re.findall(r"((?:edits|adapters|directions|composites|knowledge)/[A-Za-z0-9_.\-]+)", src)))
-    return uses
+    src = f.read_text()
+    uses = set()
+    for m in re.finditer(r"from tools\.(\w+) import ([A-Za-z_, ]+)", src):
+        uses |= {f"tools/{m.group(1)}/{x.strip().split(' as ')[0]}.py" for x in m.group(2).split(",") if x.strip()}
+    uses |= {f"tools/{a}/{b}.py" for a, b in re.findall(r"tools\.(\w+)\.(\w+)", src)}
+    uses |= {f"steerlib/{m}.py" for m in re.findall(r"steerlib\.(\w+)", src)}             # replayed old versions
+    uses |= set(re.findall(r"((?:assets|edits|adapters|directions|composites|knowledge)/[A-Za-z0-9_.\-]+)", src))
+    return sorted(u for u in uses if not u.endswith("/.py"))
 
 
 def library_items() -> dict[str, dict]:

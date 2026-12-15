@@ -44,7 +44,7 @@ Evidence numbers refer to `notes/JOURNAL.md` (session 4) and `notes/lab/e7[2-9]*
 - STALL BREAKER (`place_bank5.py`): executed-motion knobs (E49 x10/y10) when progress < 1.5 cm/chunk, executed-motion descent (z10)
   over the goal (the descent gate is shut far from memory). Alone: dev 7/40 but held-out 1/30 (swap 7).
 - As a TEACHER it suffices: 3 successes -> adapter pmB1 -> its own successes -> pmB2 (13) -> pmB3 (39). Held-out: xb_pm2 swap 7
-  19/30, swap 9 9/30; place_bank5 (pmB2) swap 9 16/30; pb5_r3 (pmB3) swap 9 19/30 (program-carry hybrid 18/30 and 17/30).
+  19/30, swap 9 9/30; place_bank5 (pmB2, superseded and removed) swap 9 16/30; pb5_r3 (pmB3) swap 9 19/30 (program-carry hybrid 18/30 and 17/30).
 - A chained curriculum from UNSUCCESSFUL lever-steered carries (`tools/train_chain.py (archived)`, `xb_chain1.py`) reached the B region but
   never contacted (0/10); a training-free imitation edit of one matrix (E85) from the same 3 successes: 1/10, 0/10.
 - Known layouts: a lever toward the layout's STORED success point (includes that grasp's offset) helps where the plate-centre goal

@@ -15,8 +15,8 @@ the pseudo-inverse of the mean endpoint Jacobian gives a "knob" for each feature
 | `levers.py` | `sparse_neurons(lab, examples, where, layers, l1, steps)`, `apply`, `install` | lever discovery by minimal sufficient intervention: proximal-L1 search over MLP neurons |
 
 Assets (`assets/`): `knobs_{reach,transport,prerelease}_L{0,4,8}.pt` (E42), `early_{reach,transport}_L0.pt` (E49, knobs on the
-executed first 10 steps), `dest_pinv_L{0,4,8}.pt` and `reach_pinv_L0.pt` (E40/E41 destination and reach interfaces),
-`dest_expert0_y8.pt` (E37 gradient-learned vector), `dest_iface_L0.pt` (E39), `clock_L0.pt` (E48).
+executed first 10 steps), `dest_pinv_L0.pt` (E40/E41 destination interface),
+`dest_expert0_y8.pt` (E37 gradient-learned vector), `dest_iface_L0.pt` (E39). Removed 2026-12-15 as unused: `dest_pinv_L4/L8`, `reach_pinv_L0`, `clock_L0`.
 
 ## Evidence
 
@@ -41,7 +41,8 @@ Write-up: [`skills/action_expert.md`](../../skills/action_expert.md).
 
 ## Assets
 
-`assets/*.pt`: knob directions and interfaces (`knobs_transport_L0`, `early_transport_L0`, `dest_expert0_*`, ...).
+`assets/*.pt`: knob directions and interfaces (`knobs_transport_L0`, `early_transport_L0`, `dest_expert0_*`, ...). Loaded by name:
+`knobs.load(phase, layer, kind)` → `<kind>_<phase>_L<layer>.pt`; `run_controller.py` env `IFACE` / `VX` / `VY`.
 
 ## Sources
 

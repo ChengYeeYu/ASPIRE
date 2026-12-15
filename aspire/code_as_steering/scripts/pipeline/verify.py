@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Verify a steering program on held-out initial states (episodes 20-49) against the frozen VLA; record it in library/INDEX.md.
 
-  .venv/bin/python scripts/pipeline/verify.py --program library/programs/candidates/x.py --suite libero_goal_lan --task 4
+  .venv/bin/python scripts/pipeline/verify.py --program experiments/<run>/<suite>__<task>/programs/v3.py --suite libero_goal_lan --task 4
 
-Promotes the program to library/programs/ when it is better at the 5% level (one-sided Fisher exact test).
+Appends one row to library/INDEX.md with the program's path, so the row points to the experiment that made it. Verdict PROMOTED =
+better than the frozen VLA at the 5% level (one-sided Fisher exact test). Nothing is copied: the agent then puts the general
+version into library/tools/<method>/ itself (see library/README.md).
 """
 
 from __future__ import annotations
@@ -11,7 +13,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -73,15 +74,15 @@ def main() -> None:
     kb, kp = sum(e["success"] for e in base["episodes"]), sum(e["success"] for e in prog["episodes"])
     pval = fisher_exact([[kp, n - kp], [kb, n - kb]], alternative="greater").pvalue
     verdict = "PROMOTED" if pval < 0.05 and kp > kb else "not promoted"
-    line = f"| {Path(a.program).stem} | {a.suite} {a.task} | {kb}/{n} | {kp}/{n} | {pval:.3f} | {verdict} | {a.library_version} |"
+    prog_path = Path(a.program).resolve()
+    shown = prog_path.relative_to(HERE) if prog_path.is_relative_to(HERE) else prog_path
+    line = f"| {shown} | {a.suite} {a.task} | {kb}/{n} | {kp}/{n} | {pval:.3f} | {verdict} | {a.library_version} |"
     index = HERE / "library" / "INDEX.md"
     if not index.exists():
         index.write_text("# Steering library\n\nHeld-out initial states 20-49; frozen VLA vs program; one-sided Fisher exact test.\n\n"
                          "| program | task | frozen | program | p | verdict | library |\n|---|---|---|---|---|---|---|\n")
     with index.open("a") as f:
         f.write(line + "\n")
-    if verdict == "PROMOTED":
-        shutil.copy(a.program, HERE / "library" / "programs" / Path(a.program).name)
     print(line)
 
 

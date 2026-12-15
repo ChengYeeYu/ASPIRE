@@ -1,3 +1,8 @@
+# Operator focus per session (sessions 2-7)
+
+The per-session additions that were appended to prompts/explorer.md (newest first). Paths are the pre-2026-12-15 layout
+(library/notes, steerlib, knowledge/): read them as history. A new session focus goes into prompts/explorer_extra.md.
+
 SESSION 7 FOCUS (from the operator): WEIGHT-SPACE PROGRAMMING OF SMOLVLA. Read first: the SESSION 6 block of
 library/notes/SUMMARY.md, knowledge/action_expert.md, and the operator's reference: Takehi et al., "Sparks of Weight-Space
 Programming" (MIT, Nov 2026, https://rikiyat.github.io/blog/weight-space-programming/): an LLM reads a network's weights like a

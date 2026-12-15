@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Run the research agent (prompts/explorer.md) unattended for some hours, and verify the programs it submits.
 
-  .venv/bin/python scripts/agent/explore.py --hours 8
+  .venv/bin/python scripts/agent/explore.py --hours 8 [--run-dir experiments/<YYYY-MM-DD>_<topic>]
 
-The agent works in a tmux session (steer-explorer). When its session ends before the deadline it is restarted with a note to
-continue from library/notes/JOURNAL.md. Every minute the driver looks for library/programs/candidates/VERIFY_<suite>__<task>__*
-files and verifies each on held-out episodes (scripts/pipeline/verify.py), which appends to library/INDEX.md. Log: outputs/explore.log.
+The agent works in a tmux session (steer-explorer) and writes its run into --run-dir (default experiments/<today>_explore):
+JOURNAL.md, one <suite>__<task>/ folder per target. When its session ends before the deadline it is restarted with a note to
+continue from that JOURNAL.md. Every minute the driver looks for outputs/verify_requests/VERIFY_<suite>__<task>__* files (each
+holds a program path) and verifies each on held-out episodes (scripts/pipeline/verify.py), which appends to library/INDEX.md.
+Log: outputs/explore.log.
 """
 
 from __future__ import annotations
@@ -21,7 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from harness.versions import snapshot  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[2]
-CAND = HERE / "library" / "programs" / "candidates"
+QUEUE = HERE / "outputs" / "verify_requests"
+RUN_DIR = HERE / "experiments" / f"{time.strftime('%Y-%m-%d')}_explore"
 SESSION = "steer-explorer"
 LOG = HERE / "outputs" / "explore.log"
 ENDED = HERE / "outputs" / "explorer_ended"         # touched by the tmux command when claude exits
@@ -35,14 +38,16 @@ def log(msg: str) -> None:
 
 
 def start(model: str, resume: bool) -> None:
+    run = RUN_DIR.relative_to(HERE)
     prompt = HERE / "outputs" / "explorer_prompt.md"
     text = (HERE / "prompts" / "explorer.md").read_text()
     extra = HERE / "prompts" / "explorer_extra.md"          # per-run additions (e.g. the targets of a comparison arm)
     if extra.exists():
         text += "\n" + extra.read_text()
+    text = text.replace("{{RUN_DIR}}", str(run))
     if resume:
-        text += ("\nRESUME: an earlier session of yours ended. Read library/notes/JOURNAL.md, library/INDEX.md and "
-                 "library/steerlib/README.md first and continue the most promising line of work.\n")
+        text += (f"\nRESUME: an earlier session of yours ended. Read {run}/JOURNAL.md, library/INDEX.md and "
+                 "library/README.md first and continue the most promising line of work.\n")
     prompt.write_text(text)
     subprocess.run(["tmux", "kill-session", "-t", SESSION], capture_output=True)
     ENDED.unlink(missing_ok=True)
@@ -59,7 +64,7 @@ def alive() -> bool:
 
 
 def verify_requests() -> None:
-    for req in sorted(CAND.glob("VERIFY_*")):
+    for req in sorted(QUEUE.glob("VERIFY_*")):
         try:
             program = req.read_text().strip()
         except FileNotFoundError:                            # the agent withdrew the request meanwhile
@@ -85,16 +90,18 @@ def main() -> None:
     p.add_argument("--model", default="claude-opus-5-5")
     p.add_argument("--max-restarts", type=int, default=5)
     p.add_argument("--session", default=SESSION, help="tmux session name (one per concurrent explorer)")
+    p.add_argument("--run-dir", type=Path, default=RUN_DIR, help="experiments/<YYYY-MM-DD>_<topic> folder of this run")
     a = p.parse_args()
     globals()["SESSION"] = a.session
+    globals()["RUN_DIR"] = (HERE / a.run_dir).resolve()
     os.environ.pop("ANTHROPIC_API_KEY", None)
-    CAND.mkdir(parents=True, exist_ok=True)
-    (HERE / "library" / "notes").mkdir(parents=True, exist_ok=True)
+    QUEUE.mkdir(parents=True, exist_ok=True)
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
     deadline, restarts = time.time() + a.hours * 3600, 0
     if alive():
         log("explorer session already running; attaching")
     else:
-        start(a.model, resume=(HERE / "library" / "notes" / "JOURNAL.md").exists())
+        start(a.model, resume=(RUN_DIR / "JOURNAL.md").exists())
     last_snapshot = 0.0
     while time.time() < deadline:
         verify_requests()

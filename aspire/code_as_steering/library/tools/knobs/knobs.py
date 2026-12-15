@@ -3,7 +3,7 @@ additive vector at an expert layer's MLP output (all action tokens); P = pinv(me
 change into the vector. Knobs compose additively with LoRA adapters (E45).
 
     from tools.knobs import knobs
-    K = knobs.load("transport", 0)                       # library/tools/directions/assets/knobs_transport_L0.pt (E42)
+    K = knobs.load("transport", 0)                       # library/tools/knobs/assets/knobs_transport_L0.pt (E42)
     v = knobs.vector(K, x=0.03, y=-0.15, grip=0)          # 720-d vector: move the endpoint, hold the other 6 features
     knobs.install(ctx, K["layer"], lambda: ctx.memory["vec"])  # in setup(ctx): adds whatever ctx.memory["vec"] holds
     a = knobs.predict(ctx, obs)                           # the VLA's own (50, 7) chunk for this obs (one extra forward pass)
