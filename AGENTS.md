@@ -5,9 +5,9 @@ services, launching experiments, editing code, or accessing runtime artifacts.
 
 ## Working root
 
-Use `aspire/steer` as the working root. Read [`aspire/steer/README.md`](aspire/steer/README.md) first, then
-`aspire/steer/library/README.md` and `aspire/steer/library/steerlib/README.md` before writing programs. The research
-agent's brief is `aspire/steer/prompts/explorer.md`.
+Use `aspire/code_as_steering` as the working root. Read [`aspire/code_as_steering/README.md`](aspire/code_as_steering/README.md) first, then
+`aspire/code_as_steering/library/README.md` and the README of each `library/tools/<method>/` before writing programs. The research
+agent's brief is `aspire/code_as_steering/prompts/explorer.md`.
 
 Before a long run (`scripts/agent/explore.py`, `scripts/pipeline/adapt.py` panels, held-out verification), report the tasks, episode
 ranges, expected runtime, GPU, credentials and output paths, then wait for explicit confirmation.
