@@ -37,7 +37,7 @@ def log(msg: str) -> None:
         f.write(line + "\n")
 
 
-def start(model: str, resume: bool) -> None:
+def start(model: str, resume: bool, permission_mode: str | None = None) -> None:
     run = RUN_DIR.relative_to(HERE)
     prompt = HERE / "outputs" / "explorer_prompt.md"
     text = (HERE / "prompts" / "explorer.md").read_text()
@@ -52,7 +52,8 @@ def start(model: str, resume: bool) -> None:
     subprocess.run(["tmux", "kill-session", "-t", SESSION], capture_output=True)
     ENDED.unlink(missing_ok=True)
     cmd = (f"unset ANTHROPIC_API_KEY; export MUJOCO_GL=egl PATH=$HOME/.local/bin:$PATH; "
-           f"claude --model {model} \"$(cat {prompt})\"; touch {ENDED}; bash")
+           f"claude --model {model}{f' --permission-mode {permission_mode}' if permission_mode else ''} \"$(cat {prompt})\"; "
+           f"touch {ENDED}; bash")
     subprocess.run(["tmux", "new-session", "-d", "-s", SESSION, "-c", str(HERE), cmd], check=True)
     log(f"explorer session started ({'resume' if resume else 'fresh'})")
 
@@ -89,6 +90,7 @@ def main() -> None:
     p.add_argument("--hours", type=float, default=8)
     p.add_argument("--model", default="claude-opus-5-5")
     p.add_argument("--max-restarts", type=int, default=5)
+    p.add_argument("--permission-mode", help="passed to claude (unattended runs need one that never asks)")
     p.add_argument("--session", default=SESSION, help="tmux session name (one per concurrent explorer)")
     p.add_argument("--run-dir", type=Path, default=RUN_DIR, help="experiments/<YYYY-MM-DD>_<topic> folder of this run")
     a = p.parse_args()
@@ -101,7 +103,7 @@ def main() -> None:
     if alive():
         log("explorer session already running; attaching")
     else:
-        start(a.model, resume=(RUN_DIR / "JOURNAL.md").exists())
+        start(a.model, resume=(RUN_DIR / "JOURNAL.md").exists(), permission_mode=a.permission_mode)
     last_snapshot = 0.0
     while time.time() < deadline:
         verify_requests()
@@ -114,7 +116,7 @@ def main() -> None:
                 log("explorer ended too often; stopping")
                 break
             restarts += 1
-            start(a.model, resume=True)
+            start(a.model, resume=True, permission_mode=a.permission_mode)
         time.sleep(60)
     subprocess.run(["tmux", "send-keys", "-t", SESSION, "Escape"], capture_output=True)
     log("deadline reached; explorer stopped (session kept for inspection)")

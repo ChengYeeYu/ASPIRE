@@ -29,11 +29,17 @@ moved by git; run `tc1/01_install.sh` again (venv scripts hold absolute paths) a
 | `tc1/01_install.sh` | no | Copy the sim env, add lerobot + peft (cu126 torch kept), download SmolVLA weights. |
 | `tc1/02_smoke.sh` | yes | Frozen VLA vs `run_canon` on `libero_goal_lan` 7, episodes 0-4 (~15 min). |
 | `tc1/03_regression.sh` | yes | `library/auto.py` on `libero_spatial_swap` 2 and `libero_spatial_lan` 7, episodes 0-9; `VERIFY=1` adds a held-out run. |
+| `tc1/04_compare_prep.sh` | yes | Library-transfer comparison, prep: claude/tmux preflight, library snapshot, frozen baseline on all `libero_10_lan` tasks (episodes 0-9), leak check. |
+| `tc1/05_compare_arm.sh` | yes | One arm (`ARM=seed` or `ARM=library`) of the comparison: the research agent works `HOURS` (4) on `TARGETS`; held-out verification of what it submits. |
 
 ```bash
 sbatch tc1/01_install.sh            # then: tail -f logs/output_steer-install_<id>.out
 sbatch tc1/02_smoke.sh              # expect frozen ~0/5, run_canon ~5/5
 sbatch tc1/03_regression.sh         # expect swap 2 >= 6/10, lan 7 >= 5/10 (results at the end of the .out log)
+sbatch tc1/04_compare_prep.sh       # table at the end of the .out log: pick 2-3 targets with low frozen success, not in the grown library
+ARM=seed    TARGETS='libero_10_lan:<a> libero_10_lan:<b>' sbatch tc1/05_compare_arm.sh
+ARM=library TARGETS='libero_10_lan:<a> libero_10_lan:<b>' sbatch tc1/05_compare_arm.sh    # same TARGETS, after the seed job
+# arms and results: ~/steer_compare/lan10/{seed,library}/ (library/INDEX.md, experiments/compare_lan10/JOURNAL.md, outputs/explore.log)
 ```
 
 `tc1/constraints_tc1.txt` replaces `../constraints.txt` on TC1: exp0 pins cu128 wheels, the TC1 sim env uses cu126.
