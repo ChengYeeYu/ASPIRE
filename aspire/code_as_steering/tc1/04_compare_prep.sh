@@ -1,20 +1,22 @@
 #!/bin/bash
-### TC1: prepare the library-transfer comparison on the reserved suites (1 GPU, ~1.5-2 h) ###
+### TC1: prepare the library-transfer comparison on the reserved suites (1 GPU, ~2.5-3 h) ###
 # Run from the steer checkout:   cd ~/ASPIRE-steer/aspire/code_as_steering && sbatch tc1/04_compare_prep.sh
 # 1. preflight: tmux, claude, and a claude call in the permission mode the unattended agent will use (PERM, default auto)
 # 2. snapshot of the current library (the grown arm's library version)
-# 3. frozen SmolVLA on every task of SUITES (default: the three suites no session touched), development episodes
-#    0..EPISODES-1 -> outputs/baseline/ (copied into both arms)
+# 3. frozen SmolVLA on every task of SUITES (default: the three suites no session touched) and of their trained suites
+#    (libero_10, libero_object), development episodes 0..EPISODES-1 -> outputs/baseline/ (copied into both arms)
 # 4. leak check (*_lan only): is a paraphrase written anywhere in the seed or the grown library? (*_swap keeps the trained
 #    wording, so the check does not apply.)
-# Then pick a mix of targets (low frozen success, no leak, one or two per suite) for tc1/05_compare_arm.sh.
+# 5. targets: per suite, the task the perturbation breaks most (trained success - perturbed success; no leak) ->
+#    outputs/compare_targets.txt, read by tc1/05_compare_arm.sh when TARGETS is not set.
+# Whole chain in one go: tc1/submit_compare.sh
 #SBATCH --partition=UGGPU-TC1
 #SBATCH --qos=normal
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:1
 #SBATCH --ntasks-per-node=8
 #SBATCH --mem=32G
-#SBATCH --time=180
+#SBATCH --time=300
 #SBATCH --job-name=steer-cmpprep
 #SBATCH --output=logs/output_%x_%j.out
 #SBATCH --error=logs/error_%x_%j.err
@@ -42,13 +44,14 @@ echo "== preflight OK (permission mode $PERM)"
 echo "== 2. library snapshot"
 $PY -c "from harness.versions import snapshot; print('grown library version:', snapshot('library-transfer comparison'))"
 
-echo "== 3. frozen VLA on $SUITES, development episodes 0-$((EPISODES - 1))"
+TRAINED=$(for s in $SUITES; do echo "${s%_*}"; done | sort -u | tr "\n" " ")
+echo "== 3. frozen VLA on $SUITES and on the trained $TRAINED, development episodes 0-$((EPISODES - 1))"
 # shellcheck disable=SC2086
-$PY scripts/pipeline/baseline.py --suites $SUITES --episodes "$EPISODES"
+$PY scripts/pipeline/baseline.py --suites $SUITES $TRAINED --episodes "$EPISODES"
 
-echo "== 4. leak check"
+echo "== 4. leak check, 5. targets"
 SUITES="$SUITES" $PY - <<'PY'
-import io, json, os, subprocess, tarfile
+import io, json, os, random, subprocess, tarfile
 from pathlib import Path
 repo = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
 seed = subprocess.run(["git", "archive", "f44248d", "aspire/steer/library"], cwd=repo, capture_output=True, check=True).stdout
@@ -56,13 +59,25 @@ with tarfile.open(fileobj=io.BytesIO(seed)) as t:
     seed_text = " ".join(t.extractfile(m).read().decode(errors="ignore") for m in t.getmembers() if m.isfile()).lower()
 grown_text = " ".join(p.read_text(errors="ignore") for p in Path("library").rglob("*")
                       if p.is_file() and p.suffix in (".md", ".py", ".json", ".jsonl", ".txt")).lower()
-print(f"{'suite':<20} {'task':>4} {'frozen':>6}  {'in seed':>7} {'in grown':>8}  instruction")
+base = lambda suite, i: json.loads(Path(f"outputs/baseline/{suite}__{i}.json").read_text())
+print(f"{'suite':<20} {'task':>4} {'trained':>7} {'frozen':>6} {'gap':>5}  {'in seed':>7} {'in grown':>8}  instruction")
+targets = []
 for suite in os.environ["SUITES"].split():
+    rows = []
     for f in sorted(Path("outputs/baseline").glob(f"{suite}__*.json"), key=lambda p: int(p.stem.split("__")[1])):
         b = json.loads(f.read_text())
+        trained = base(suite.rsplit("_", 1)[0], b["task_id"])["success_rate"]
         s = b["instruction"].lower().strip()
-        seed, grown = (str(s in seed_text), str(s in grown_text)) if suite.endswith("_lan") else ("n/a", "n/a")
-        print(f"{suite:<20} {b['task_id']:>4} {b['success_rate']:>6.2f}  {seed:>7} {grown:>8}  {b['instruction']}")
-print("targets: low frozen success; on *_lan 'in grown' must be False (True = the grown library already holds that wording)")
+        seed, grown = (s in seed_text, s in grown_text) if suite.endswith("_lan") else (None, None)
+        gap = trained - b["success_rate"]
+        print(f"{suite:<20} {b['task_id']:>4} {trained:>7.2f} {b['success_rate']:>6.2f} {gap:>5.2f}  {str(seed):>7} {str(grown):>8}  "
+              f"{b['instruction']}")
+        if not seed and not grown:
+            rows.append((gap, b["task_id"]))
+    best = max(g for g, _ in rows)
+    targets.append(f"{suite}:{random.Random(0).choice([i for g, i in rows if g == best])}")   # ties: fixed random pick
+Path("outputs/compare_targets.txt").write_text(" ".join(targets) + "\n")
+print("gap = trained success - perturbed success (what the perturbation breaks); a leaked wording is never chosen")
+print("TARGETS:", " ".join(targets))
 PY
-echo "== COMPARE PREP DONE. Next: ARM=seed TARGETS='libero_10_lan:<a> libero_object_lan:<b> libero_object_swap:<c>' sbatch tc1/05_compare_arm.sh"
+echo "== COMPARE PREP DONE. Targets in outputs/compare_targets.txt: $(cat outputs/compare_targets.txt)"
