@@ -9,6 +9,7 @@
 #    wording, so the check does not apply.)
 # 5. targets: per suite, the task the perturbation breaks most (trained success - perturbed success; no leak) ->
 #    outputs/compare_targets.txt, read by tc1/05_compare_arm.sh when TARGETS is not set.
+# With TARGETS set (suite:task ...), steps 3-4 cover only those tasks and their trained versions (~1 h), and step 5 is skipped.
 # Whole chain in one go: tc1/submit_compare.sh
 #SBATCH --partition=UGGPU-TC1
 #SBATCH --qos=normal
@@ -44,13 +45,23 @@ echo "== preflight OK (permission mode $PERM)"
 echo "== 2. library snapshot"
 $PY -c "from harness.versions import snapshot; print('grown library version:', snapshot('library-transfer comparison'))"
 
-TRAINED=$(for s in $SUITES; do echo "${s%_*}"; done | sort -u | tr "\n" " ")
-echo "== 3. frozen VLA on $SUITES and on the trained $TRAINED, development episodes 0-$((EPISODES - 1))"
-# shellcheck disable=SC2086
-$PY scripts/pipeline/baseline.py --suites $SUITES $TRAINED --episodes "$EPISODES"
+TARGETS="${TARGETS:-}"
+if [ -n "$TARGETS" ]; then
+  SUITES=$(for t in $TARGETS; do echo "${t%%:*}"; done | sort -u | tr "\n" " ")
+  echo "== 3. frozen VLA on the targets $TARGETS and their trained versions, development episodes 0-$((EPISODES - 1))"
+  for t in $TARGETS; do
+    s="${t%%:*}"                                   # libero_10_lan:1 -> libero_10_lan, trained libero_10, task 1
+    $PY scripts/pipeline/baseline.py --suites "$s" "${s%_*}" --tasks "${t##*:}" --episodes "$EPISODES"
+  done
+else
+  TRAINED=$(for s in $SUITES; do echo "${s%_*}"; done | sort -u | tr "\n" " ")
+  echo "== 3. frozen VLA on $SUITES and on the trained $TRAINED, development episodes 0-$((EPISODES - 1))"
+  # shellcheck disable=SC2086
+  $PY scripts/pipeline/baseline.py --suites $SUITES $TRAINED --episodes "$EPISODES"
+fi
 
 echo "== 4. leak check, 5. targets"
-SUITES="$SUITES" $PY - <<'PY'
+SUITES="$SUITES" TARGETS="$TARGETS" $PY - <<'PY'
 import io, json, os, random, subprocess, tarfile
 from pathlib import Path
 repo = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
@@ -74,10 +85,14 @@ for suite in os.environ["SUITES"].split():
               f"{b['instruction']}")
         if not seed and not grown:
             rows.append((gap, b["task_id"]))
-    best = max(g for g, _ in rows)
-    targets.append(f"{suite}:{random.Random(0).choice([i for g, i in rows if g == best])}")   # ties: fixed random pick
-Path("outputs/compare_targets.txt").write_text(" ".join(targets) + "\n")
+    if rows:
+        best = max(g for g, _ in rows)
+        targets.append(f"{suite}:{random.Random(0).choice([i for g, i in rows if g == best])}")   # ties: fixed random pick
 print("gap = trained success - perturbed success (what the perturbation breaks); a leaked wording is never chosen")
-print("TARGETS:", " ".join(targets))
+if os.environ.get("TARGETS"):
+    print("fixed TARGETS:", os.environ["TARGETS"], "(check: gap > 0 and 'in grown' not True for each)")
+else:
+    Path("outputs/compare_targets.txt").write_text(" ".join(targets) + "\n")
+    print("TARGETS:", " ".join(targets))
 PY
-echo "== COMPARE PREP DONE. Targets in outputs/compare_targets.txt: $(cat outputs/compare_targets.txt)"
+echo "== COMPARE PREP DONE. Targets: ${TARGETS:-$(cat outputs/compare_targets.txt)}"

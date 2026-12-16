@@ -31,14 +31,14 @@ moved by git; run `tc1/01_install.sh` again (venv scripts hold absolute paths) a
 | `tc1/03_regression.sh` | yes | `library/auto.py` on `libero_spatial_swap` 2 and `libero_spatial_lan` 7, episodes 0-9; `VERIFY=1` adds a held-out run. |
 | `tc1/04_compare_prep.sh` | yes | Library-transfer comparison, prep: claude/tmux preflight, library snapshot, frozen baseline on the 3 reserved suites (`libero_10_lan`, `libero_object_lan`, `libero_object_swap`) and their trained suites (episodes 0-4), leak check, one target per suite -> `outputs/compare_targets.txt`. |
 | `tc1/05_compare_arm.sh` | yes | One arm (`ARM=seed` or `ARM=library`) of the comparison: the research agent works `HOURS` (5) on the targets; held-out verification of what it submits. |
-| `tc1/submit_compare.sh` | - | Queues prep -> seed arm -> library arm with SLURM dependencies (run with `bash`, not `sbatch`). |
+| `tc1/submit_compare.sh` | - | Queues the comparison: prep -> group A seed -> A library -> group B library -> B seed (2 tasks per perturbation type, 3 per group). Run with `bash`, not `sbatch`. |
 
 ```bash
 sbatch tc1/01_install.sh            # then: tail -f logs/output_steer-install_<id>.out
 sbatch tc1/02_smoke.sh              # expect frozen ~0/5, run_canon ~5/5
 sbatch tc1/03_regression.sh         # expect swap 2 >= 6/10, lan 7 >= 5/10 (results at the end of the .out log)
-bash tc1/submit_compare.sh          # prep (~3 h) -> seed arm (6 h) -> library arm (6 h), queued; targets chosen by the prep
-# arms and results: ~/steer_compare/mixed/{seed,library}/ (library/INDEX.md, experiments/compare_lan10/JOURNAL.md, outputs/explore.log)
+bash tc1/submit_compare.sh          # prep (<1 h) -> A seed -> A library -> B library -> B seed (6 h each), queued
+# arms and results: ~/steer_compare/mixedA/ and mixedB/{seed,library}/ (library/INDEX.md, experiments/compare_lan10/JOURNAL.md, outputs/explore.log)
 ```
 
 `tc1/constraints_tc1.txt` replaces `../constraints.txt` on TC1: exp0 pins cu128 wheels, the TC1 sim env uses cu126.

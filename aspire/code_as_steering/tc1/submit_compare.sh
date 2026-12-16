@@ -1,16 +1,42 @@
 #!/bin/bash
-# Queue the whole library-transfer comparison: prep -> seed arm -> library arm. Each job starts when the one before ends.
+# Queue the library-transfer comparison (option C: 2 tasks per perturbation type, in two groups of 3):
+#   prep -> A seed -> A library -> B library -> B seed        (each job starts when the one before ends; B in reverse order)
 # Run on the head node from the steer checkout:   cd ~/ASPIRE-steer/aspire/code_as_steering && bash tc1/submit_compare.sh
-# Other targets:                    TARGETS='libero_10_lan:6 ...' bash tc1/submit_compare.sh
-# Targets chosen by the prep (gap):  TARGETS='' bash tc1/submit_compare.sh
+# If SLURM refuses a job (limit on queued jobs), the script stops and prints the command that queues the rest later:
+#   FROM=<step> AFTER=<job id of the step before> bash tc1/submit_compare.sh
+# Group targets: no own paraphrase in the library (canon_devset.json), no meta-test task (prompts/meta_split.md); objects 5 and 8
+# swap roles between the groups (paraphrase in one, moved objects in the other).
 set -euo pipefail
-# Fixed targets, one per reserved suite. Each has no own paraphrase in the library (canon_devset.json) and is not a meta-test
-# task (prompts/meta_split.md); the two object targets use different objects. TARGETS='' -> the prep's choice by the gap.
-export TARGETS="${TARGETS-libero_10_lan:1 libero_object_lan:5 libero_object_swap:8}"
-echo "targets: ${TARGETS:-(chosen by the prep)}"
+A_TARGETS="libero_10_lan:1 libero_object_lan:5 libero_object_swap:8"
+B_TARGETS="libero_10_lan:6 libero_object_lan:8 libero_object_swap:5"
+STEPS=(                                            # arm | name | targets | dependency on the step before
+  "prep|||"
+  "seed|mixedA|$A_TARGETS|afterok"
+  "library|mixedA|$A_TARGETS|afterany"
+  "library|mixedB|$B_TARGETS|afterany"
+  "seed|mixedB|$B_TARGETS|afterany"
+)
+FROM="${FROM:-1}"
+PREV="${AFTER:-}"
 mkdir -p logs
-P=$(sbatch --parsable tc1/04_compare_prep.sh)
-S=$(ARM=seed sbatch --parsable --dependency=afterok:"$P" tc1/05_compare_arm.sh)          # only after a successful prep
-L=$(ARM=library sbatch --parsable --dependency=afterany:"$S" tc1/05_compare_arm.sh)      # after the seed arm, however it ends
-echo "prep $P -> seed arm $S -> library arm $L"
-echo "watch: squeue -u \$USER     cancel all: scancel $P $S $L"
+for ((i = FROM; i <= ${#STEPS[@]}; i++)); do
+  IFS='|' read -r arm name targets dep <<< "${STEPS[i - 1]}"
+  dflag=()
+  [ -n "$PREV" ] && dflag=(--dependency="${dep:-afterany}:$PREV")
+  if [ "$arm" = prep ]; then
+    label="prep (baselines of $A_TARGETS $B_TARGETS)"
+    cmd=(env TARGETS="$A_TARGETS $B_TARGETS" sbatch --parsable ${dflag[@]+"${dflag[@]}"} tc1/04_compare_prep.sh)
+  else
+    label="$name $arm ($targets)"
+    cmd=(env ARM="$arm" CMP_NAME="$name" TARGETS="$targets" sbatch --parsable ${dflag[@]+"${dflag[@]}"} tc1/05_compare_arm.sh)
+  fi
+  if id=$("${cmd[@]}" 2>&1); then
+    echo "step $i: job $id  $label"
+    PREV="$id"
+  else
+    echo "step $i NOT queued ($label): $id"
+    echo "queue the rest later with:   FROM=$i AFTER=$PREV bash tc1/submit_compare.sh"
+    exit 0
+  fi
+done
+echo "all queued. watch: squeue -u \$USER    results: ~/steer_compare/mixedA/ and ~/steer_compare/mixedB/"

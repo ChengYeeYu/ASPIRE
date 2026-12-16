@@ -6,7 +6,7 @@
 #   ARM=library sbatch tc1/05_compare_arm.sh     # after the seed job ends
 #   ARM=seed TARGETS='libero_10_lan:1 libero_object_lan:4 libero_object_swap:2' sbatch tc1/05_compare_arm.sh   # own choice
 # The research agent (claude, unattended, in tmux) works HOURS on the targets from its arm's library; the driver verifies every
-# program it submits on held-out episodes 20-49 against the frozen VLA. Arms live in $ROOT/$NAME/<arm>/, outside the repository.
+# program it submits on held-out episodes 20-49 against the frozen VLA. Arms live in $ROOT/$CMP_NAME/<arm>/, outside the repository.
 # An arm that exists is resumed from its JOURNAL.md (only to recover a crashed job: a resumed arm gets HOURS more).
 #SBATCH --partition=UGGPU-TC1
 #SBATCH --qos=normal
@@ -24,7 +24,7 @@ module load cuda/12.6
 
 STEER_ROOT="${STEER_ROOT:-$HOME/ASPIRE-steer/aspire/code_as_steering}"
 : "${ARM:?set ARM=seed or ARM=library}"
-NAME="${NAME:-mixed}"
+CMP_NAME="${CMP_NAME:-mixed}"
 HOURS="${HOURS:-5}"                                # agent budget (whole hours); the last 50 min are for the last verifications
 ROOT="${ROOT:-$HOME/steer_compare}"
 PERM="${PERM:-auto}"
@@ -42,10 +42,10 @@ command -v tmux && command -v claude
 nvidia-smi
 # stop 50 min after the agent's deadline at the latest, so that the job ends before the 6 h wall and prints its results
 # shellcheck disable=SC2086
-timeout $((HOURS * 3600 + 3000)) .venv/bin/python scripts/agent/compare_library.py --name "$NAME" --version current \
+timeout $((HOURS * 3600 + 3000)) .venv/bin/python scripts/agent/compare_library.py --name "$CMP_NAME" --version current \
   --hours "$HOURS" --arms "$ARM" --root "$ROOT" --permission-mode "$PERM" --targets $TARGETS || echo "== stopped by timeout"
 
 echo "== RESULTS of arm $ARM"
-cat "$ROOT/$NAME/$ARM/library/INDEX.md" 2>/dev/null || echo "(no verified program)"
-tail -5 "$ROOT/$NAME/$ARM/outputs/explore.log"
+cat "$ROOT/$CMP_NAME/$ARM/library/INDEX.md" 2>/dev/null || echo "(no verified program)"
+tail -5 "$ROOT/$CMP_NAME/$ARM/outputs/explore.log"
 echo "== STEER COMPARE ARM $ARM DONE"
