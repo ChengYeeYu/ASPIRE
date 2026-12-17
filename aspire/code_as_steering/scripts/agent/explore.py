@@ -7,6 +7,8 @@ The agent works in a tmux session (steer-explorer) and writes its run into --run
 JOURNAL.md, one <suite>__<task>/ folder per target. When its session ends before the deadline it is restarted with a note to
 continue from that JOURNAL.md. Every minute the driver looks for outputs/verify_requests/VERIFY_<suite>__<task>__* files (each
 holds a program path) and verifies each on held-out episodes (scripts/pipeline/verify.py), which appends to library/INDEX.md.
+The driver also reads the session screen: it answers the folder trust dialog of a new working folder, and it logs
+"USAGE LIMIT" when the Claude usage limit stops the agent (the agent then waits; its hours keep running).
 Log: outputs/explore.log.
 """
 
@@ -14,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -56,6 +59,40 @@ def start(model: str, resume: bool, permission_mode: str | None = None) -> None:
            f"touch {ENDED}; bash")
     subprocess.run(["tmux", "new-session", "-d", "-s", SESSION, "-c", str(HERE), cmd], check=True)
     log(f"explorer session started ({'resume' if resume else 'fresh'})")
+    for _ in range(24):                                  # a new folder shows the trust dialog first: answer it (2 min max)
+        time.sleep(5)
+        if check_screen(answer_trust=True):
+            break
+    time.sleep(10)
+    lines = [ln.strip() for ln in screen().splitlines() if ln.strip() and not set(ln.strip()) <= set("─━-")]
+    log(f"screen after start: {' | '.join(lines[-4:])[:300]}")          # a dialog that blocks the agent shows here
+
+
+def screen() -> str:
+    r = subprocess.run(["tmux", "capture-pane", "-p", "-t", SESSION], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""
+
+
+LIMIT_SEEN = False
+
+
+def check_screen(answer_trust: bool = False) -> bool:
+    """Log when the usage limit stops the agent. With answer_trust (only just after start): answer the folder trust dialog,
+    True when answered."""
+    global LIMIT_SEEN
+    text = screen()
+    if answer_trust and "trust this folder" in text:
+        subprocess.run(["tmux", "send-keys", "-t", SESSION, "Down", "Enter"], capture_output=True)
+        log("folder trust dialog answered (Yes, I trust this folder)")
+        return True
+    limited = bool(re.search(r"usage limit|limit reached|limit will reset", text, re.IGNORECASE))
+    if limited and not LIMIT_SEEN:
+        last = [ln.strip() for ln in text.splitlines() if re.search(r"limit", ln, re.IGNORECASE)][-1:]
+        log(f"USAGE LIMIT: the agent is stopped until the limit resets ({' '.join(last)[:200]})")
+    elif LIMIT_SEEN and not limited:
+        log("usage limit message gone")
+    LIMIT_SEEN = limited
+    return False
 
 
 def alive() -> bool:
@@ -107,6 +144,7 @@ def main() -> None:
     last_snapshot = 0.0
     while time.time() < deadline:
         verify_requests()
+        check_screen()
         if time.time() - last_snapshot > 900:                # a version every 15 min when the library changed
             v = snapshot("periodic")
             last_snapshot = time.time()
