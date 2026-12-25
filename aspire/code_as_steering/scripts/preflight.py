@@ -55,7 +55,7 @@ def main() -> int:
     for d in (work, claude, empty):
         d.mkdir(parents=True)
 
-    d = subprocess.run(["diff", "-rq", str(a.lib), str(a.nolib)], capture_output=True, text=True).stdout.strip().splitlines()
+    d = subprocess.run(["diff", "-rq", "-x", "__pycache__", str(a.lib), str(a.nolib)], capture_output=True, text=True).stdout.strip().splitlines()
     check("branches differ only in library/", all("library" in x for x in d) and d, "; ".join(d))
     check("no-library branch has an empty library", not common.files(a.nolib / "library"))
 
