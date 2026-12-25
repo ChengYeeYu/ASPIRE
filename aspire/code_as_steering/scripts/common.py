@@ -76,8 +76,17 @@ def copy_tree(src: Path, dest: Path) -> None:
 REAL_CREDENTIALS = Path.home() / ".claude" / ".credentials.json"
 
 
+def usable(p: Path) -> bool:
+    """False for a missing login file, and for one that Claude has blanked after a failed refresh."""
+    try:
+        login = json.loads(p.read_text()).get("claudeAiOauth")
+    except (OSError, ValueError, AttributeError):
+        return False
+    return not isinstance(login, dict) or bool(login.get("accessToken") and login.get("expiresAt") != 0)
+
+
 def newer(a: Path, b: Path) -> bool:
-    return a.exists() and (not b.exists() or a.stat().st_mtime > b.stat().st_mtime)
+    return usable(a) and (not usable(b) or a.stat().st_mtime > b.stat().st_mtime)
 
 
 def sync_credentials(claude_dir: Path) -> None:
@@ -163,6 +172,8 @@ def claude_turn(work: Path, claude_dir: Path, session: dict, message: str, limit
         text = str(final.get("result", "")) + (err.read_text()[-2000:] if not final else "")
         bad = not final or final.get("is_error") or proc.returncode not in (0, None, -signal.SIGTERM, -signal.SIGKILL)
         how = "ended" if not bad else ("usage" if LIMIT.search(text) else "error")
+        if how == "error" and re.search(r"failed to authenticate|not logged in|please run /login", text, re.I):
+            raise RuntimeError("Claude is not logged in on this machine. Run `claude` on the head node, log in with /login, then submit the same command again")
         if how == "error" and re.search(r"no conversation found|session id .{0,60}already in use", text + str(final.get("errors", "")), re.I):
             session.update(id=str(uuid.uuid4()), started=False)      # nothing was saved under this id: start afresh
     return how, spent
