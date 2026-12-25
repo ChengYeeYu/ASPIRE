@@ -18,9 +18,6 @@ import torch
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 os.environ.setdefault("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")   # LIBERO init-state files are pickled numpy arrays
-from libero import benchmark
-from libero.envs import OffScreenRenderEnv
-from libero.utils import get_libero_path
 
 CHECKPOINT = "lerobot/smolvla_libero"
 MAX_STEPS = {"libero_spatial": 280, "libero_object": 280, "libero_goal": 300, "libero_10": 520, "libero_90": 400}
@@ -59,6 +56,9 @@ class Task:
 
 
 def load_task(suite: str, task_id: int) -> Task:
+    from libero import benchmark                     # lazy: the offline lab runs where LIBERO is not installed
+    from libero.utils import get_libero_path
+
     ts = benchmark.get_benchmark_dict()[suite]()
     t = ts.get_task(task_id)
     bddl = str(Path(get_libero_path("bddl_files")) / t.problem_folder / t.bddl_file)
@@ -113,6 +113,8 @@ def _internal() -> bool:
 
 
 def make_env(task: Task) -> OffScreenRenderEnv:
+    from libero.envs import OffScreenRenderEnv
+
     env = OffScreenRenderEnv(bddl_file_name=task.bddl, camera_heights=SIZE, camera_widths=SIZE, control_freq=20)
     env.reset()
     return env

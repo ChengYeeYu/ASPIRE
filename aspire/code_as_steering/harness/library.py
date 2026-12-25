@@ -1,4 +1,4 @@
-"""The steering library: named directions (library/tools/directions/assets/*.pt) and steering programs (library/tools/<method>/run_*.py, library/auto.py).
+"""The program API: steering programs, and named directions stored as files.
 
 A direction file holds, for one site ("vlm" or "expert"), a unit vector per layer and the spread of activations along it:
   {"where": str, "unit": (layers, width) tensor, "spread": (layers,) tensor, "source": str}

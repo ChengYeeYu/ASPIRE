@@ -1,8 +1,6 @@
 """Code-as-Steering harness: programs that steer a frozen SmolVLA in LIBERO / LIBERO-PRO.
 
-The package was named `steer` until 2026-12-15. Old code (library versions replayed by panel.py, the seed library of
-compare_library.py, old programs in experiments/) still imports `steer.*`. The finder below maps `steer` and `steer.<x>` to
-the SAME module objects `harness` and `harness.<x>` (first finder: else the path finder would load a second copy of
+Older code may import this package as `steer.*`. The finder below maps `steer` and `steer.<x>` to the SAME module objects `harness` and `harness.<x>` (first finder: else the path finder would load a second copy of
 harness/<x>.py under the old name)."""
 import importlib
 import importlib.abc

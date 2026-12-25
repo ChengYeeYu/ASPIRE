@@ -1,3 +1,0 @@
-META-TEST (held out: never record, run, look at or adapt on these; evaluated only by the operator at the end):
-- libero_90 scenes: KITCHEN_SCENE2, KITCHEN_SCENE5, KITCHEN_SCENE8, LIVING_ROOM_SCENE2, LIVING_ROOM_SCENE5, STUDY_SCENE2 (every libero_90 task in these scenes)
-- libero_goal_task 2, libero_goal_task 3, libero_goal_task 5, libero_goal_task 6, libero_goal_task 7, libero_goal_task 8, libero_spatial_task 1, libero_spatial_task 3, libero_spatial_task 5, libero_spatial_task 6, libero_spatial_task 7, libero_spatial_task 8, libero_spatial_task 9, libero_object_task 0, libero_object_task 3, libero_object_task 7, libero_10_task 0, libero_10_task 3, libero_10_task 4, libero_10_task 7, libero_10_task 9

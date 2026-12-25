@@ -1,9 +1,0 @@
-1. Mechanistic Interpretability for Steering Vision-Language-Action Models (2025) - https://huggingface.co/papers/2509.00328
-2. RegiSteer: Steering Policies with Emergent Registers (2026) - https://openreview.net/forum?id=8dbA0S2cWG
-3. Learning What to Say to Your VLA: Mostly Harmless VLA Steering (CoRL 2026) - https://arxiv.org/html/2606.12299v2
-4. Harness VLA: Steering Frozen VLAs into Reliable Manipulation Primitives via Memory (2026) - https://arxiv.org/html/2607.08448v3
-5. ForeAct: Steering Your VLA with Efficient Visual Foresight Planning (CVPR 2026) - https://openaccess.thecvf.com/content/CVPR2026/papers/Zhang_ForeAct_Steering_Your_VLA_with_Efficient_Visual_Foresight_Planning_CVPR_2026_paper.pdf
-6. SEAL: Steering Reasoning VLAs for Embodied CoT Faithfulness (ICRA 2026) - https://yilin-wu98.github.io/steering-reasoning-vla/
-7. TACO: Test-Time Steering for VLA Robots (2025) - https://www.youtube.com/watch?v=Vix2jSrNeoo
-8. Flow Control: Steering Vision-Language-Action Models with User Inputs (2026) - https://arxiv.org/html/2606.10180v1
-9. SteerVLA: Steering Vision-Language-Action Models in Long-Tail Autonomous Driving (2026) - https://steervla.github.io/

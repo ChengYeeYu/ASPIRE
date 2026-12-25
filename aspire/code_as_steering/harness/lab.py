@@ -1,6 +1,6 @@
 """Offline dissection of SmolVLA on saved observations: no simulator, one forward pass per experiment (well under a second).
 
-Saved observations come from `scripts/pipeline/run_program.py --save-obs` (outputs/programs/<p>/<suite>__<task>/episode_<n>.npz).
+Saved observations are episode_<n>.npz files (raw observation at every chunk start, and the executed actions).
 Typical uses: how the predicted action chunk changes under an intervention; activation patching or swapping between two
 observations (success vs failure, trained vs perturbed scene, two instructions); which tokens or layers matter (ablation).
 

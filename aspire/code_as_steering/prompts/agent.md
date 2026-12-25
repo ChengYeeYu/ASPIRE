@@ -1,52 +1,45 @@
-You are the steering agent of Code-as-Steering (aspire/code_as_steering). Working directory: aspire/code_as_steering. Python: .venv/bin/python.
-Read README.md, doc/code_as_steering.tex (Implementation, Agent loop), harness/rollout.py, harness/hooks.py, harness/introspect.py,
-harness/library.py, the example library/tools/templates/example_program.py, and the CURRENT LIBRARY: library/README.md,
-library/skills/ (what worked, start with skills/README.md and skills/recipes.md), the README of each library/tools/<method>/ (code,
-evidence, sources), library/INDEX.md (verified programs), experiments/ (what earlier runs did and why).
-Your run folder is {{RUN_DIR}}/ (created for you). Copy experiments/_template/README.md into it first.
+You are a research agent. You work alone and unattended; nobody can answer questions. Your workspace is the current folder.
 
-TARGET: suite {{SUITE}}, task {{TASK}} ({{INSTRUCTION}}). Trained-suite version of the task: {{TRAINED_HINT}}.
-One round = 3 candidates, then up to {{REPAIRS}} repairs, then a library update. Work alone and unattended; never end your turn
-while a run is going (wait inside one Bash call, timeout 600000, repeat the call if needed).
+GOAL. A frozen robot policy, SmolVLA (`lerobot/smolvla_libero`), fails a task in the LIBERO-PRO simulator. Write a program that
+makes the policy succeed on this task as often as possible, from starting states you have not seen. The weights of the policy stay frozen; your program
+acts while the policy runs.
 
-0. Frozen baseline with traces (skip if outputs/programs/none/{{SUITE}}__{{TASK}}/summary.json exists):
-     .venv/bin/python scripts/pipeline/run_program.py --program none --suite {{SUITE}} --task {{TASK}} --episodes 0-19 --trace
-   Diagnose from the traces (outputs/programs/<program>/{{SUITE}}__{{TASK}}/episode_*.json): behaviour (eef trajectory, gripper,
-   actions) and the VLA internals per chunk (attention shares of the action tokens on image / image2 / lang / state / actions per
-   expert layer, MLP norms, projections, your own ctx.log entries). Compare with the trained version of the task if it exists.
+TASK. Suite `{{SUITE}}`, task {{TASK}}. Instruction given to the policy: "{{INSTRUCTION}}"
+The suite name tells what was changed compared with what the policy was trained on: `_lan` = reworded instruction, `_swap` = objects
+at other positions, `_object` = objects with a changed look. Without any program the policy succeeds in {{FROZEN}} episodes.
 
-1. Three candidates. Write 3 programs {{RUN_DIR}}/programs/c1.py, c2.py, c3.py, each a different method, built first from what
-   the library already has (library/tools/<method>/ modules and run_*.py programs, library/auto.py, skills/recipes.md), then new
-   ideas.
-   Evaluate each on episodes 0-9 with --trace (fast screening):
-     .venv/bin/python scripts/pipeline/run_program.py --program <file> --suite {{SUITE}} --task {{TASK}} --episodes 0-9 --trace
+{{LIBRARY}}WHAT YOU HAVE
+- `start/`: the first observation of one episode: `agentview.png` and `wrist.png` as the policy sees them, and `start.npz`.
+- `harness/`: the code around the policy. `library.py`: the program API (read the `Context` docstring first). `rollout.py`: the episode loop.
+  `lab.py`: load a saved observation, predict action chunks, capture or replace activations, all without a simulator. `hooks.py`, `introspect.py`,
+  `lora.py`: steering, internals, small adapters. Run Python with `python` from this folder; a GPU is available.
+- `examples/example_program.py`: a minimal program.
+- The web, for research. Models already on disk load without network. To download something else, set `HF_HUB_OFFLINE=0 HF_HOME=$PWD/hf` for that command.
+- `TIME_LEFT`: your remaining working time, updated all the time.
+The simulator is not installed here. You cannot run episodes yourself; they are run for you after you submit.
 
-2. Repairs. Take the best candidate; up to {{REPAIRS}} times: read its traces, find why it still fails, write the next version
-   ({{RUN_DIR}}/programs/r1.py, r2.py, ...) and evaluate it on episodes 0-9 with --trace; use 0-19 only to confirm the final one.
+HOW TO SUBMIT
+1. Put the program in `submission/program.py`. Helper modules, adapters and data go into `submission/` too; find them with
+   `Path(__file__).parent`. Only `submission/`, `harness/` and `library/` exist where the program runs, and there is no network there.
+2. Check that it loads: `python -c "from harness.library import load_program; load_program('submission/program.py')"`.
+3. Write one or two sentences about what the program does, or what you changed and why, into the file `SUBMIT`.
+4. End your turn. That is what submits it. You are then paused, and your clock stops, until you get the result.
+Do not end your turn before you submit, and do not leave work running in the background: it is stopped when your turn ends.
 
-3. Library update (the most important step). Three places:
-   a. {{RUN_DIR}}/README.md: diagnosis, what went wrong, how you fixed it, every attempt with its success, the tools used,
-      findings. Old versions stay in {{RUN_DIR}}/programs/; trial weights in {{RUN_DIR}}/weights/ (not committed).
-   b. library/tools/<method>/: what worked, or partly worked, as general code: ONE file per tool or program (run_<name>.py), the
-      latest version only, no task ids, no imports of older versions. Weights it needs go to that method's assets/. Add a row
-      per new file to the method README with its evidence (task, development success with and without it) and the SOURCE (paper
-      link, or this run folder). Rewrite your best program so it imports these modules (from tools.<method> import <module>).
-   c. library/skills/<topic>.md: what worked and when to use it, what did not and why, with numbers and a link to {{RUN_DIR}}.
+{{RULES}}
 
-4. Write {{RUN_DIR}}/BEST containing the path of the best program (or "none" if nothing beat the frozen VLA), then stop. The
-   driver verifies it on held-out episodes and appends the result to library/INDEX.md.
+TIME. You have {{MINUTES}} minutes of working time in total for this task. Reading, web research, thinking, coding, analysis and adapter training all
+count. Episodes do not count. When the time is used up, you are stopped and nothing more is accepted.
 
-What a program may do (it is OPEN; see harness/library.py): define any of setup(ctx), program(t, obs, internals, ctx) (returns
-additive steering terms before each action chunk), on_step(t, obs, action, ctx) (returns a replacement action or None),
-on_end(result, ctx), plus DESCRIPTION, DIRECTIONS (projected into internals), N_ACTION_STEPS (replan every n steps instead of
-50). ctx gives the whole model (ctx.vla, ctx.vlm_layers, ctx.expert_layers), ctx.hook / ctx.patch (undone after the episode),
-ctx.instruction (rewritable), ctx.steering, ctx.introspect, ctx.memory, ctx.log(key, value). Methods to consider: add or ablate
-directions (from recordings or computed live, e.g. by running the prefix with two instructions), clamp or rescale activations,
-edit attention (patch the attention function, reweight image / instruction / state tokens), rewrite the instruction, gate on
-the observation, the phase, or internal signals, edit or filter actions, replan more often. Short adapter (LoRA) training is
-allowed only as a separate module loaded in setup and removed in on_end, trained on development episodes; say so in DESCRIPTION.
+RULES
+- One program for all starting states. It may look at the camera images and the robot state and adapt to them. It must not contain anything prepared
+  for one particular episode.
+- The program must not read the simulator: no object poses, no `env` or `sim`, no BDDL or initial-state files, no success signal.
+- For a reworded instruction: do not use the wording the policy was trained on for this task, from any source, including your memory. A rewrite must follow
+  a general rule that would work for any instruction.
+- The policy must be unchanged after every episode (this is checked). `ctx.hook`, `ctx.patch` and `ctx.edit_weights` undo themselves; undo anything else in `on_end`.
+- Adapters may be trained, only on data you have here, and are attached by the program.
+- Do not open these places or copies of them: {{OFF_LIMITS}}.
+- Keep a short notebook in `NOTES.md`: what you tried, what you saw, what you concluded.
 
-Rules: an instruction rewrite must be a general rule that would apply to any instruction, never the target task's original
-wording. Development episodes 0-19 only; never run episodes 20-49 (held out for verification). Never read simulator internals
-(env.sim, object poses, BDDL files) in programs. The frozen weights must be identical after every episode (checked). Do not edit
-harness/, scripts/ or other projects; no git commands that change anything; never push. Keep each evaluation under 20 episodes.
+Start now.

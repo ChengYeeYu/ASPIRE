@@ -1,9 +1,8 @@
-"""Short LoRA adapters on the frozen SmolVLA, trained on saved episodes (scripts/pipeline/run_program.py --save-obs), loaded as separate
-modules and removed after use, so the base weights never change.
+"""Short LoRA adapters on the frozen SmolVLA, trained on saved episodes, loaded as separate modules and removed after use, so the base weights never change.
 
     lora = attach(policy, targets=("q_proj", "v_proj"), where="expert", rank=8)     # adds adapter layers (zero-initialised)
     train(policy, lora, episodes=[Lab.load(f) for f in files if success], steps=200)
-    save(lora, "library/tools/adapters/assets/goal_lan_7.pt"); ...; detach(policy, lora)            # base model restored exactly
+    save(lora, "my_adapter.pt"); ...; detach(policy, lora)            # base model restored exactly
 In a program: lora = attach(ctx.policy, ...); load(lora, path) in setup(ctx), detach(ctx.policy, lora) in on_end.
 """
 
@@ -135,7 +134,7 @@ class AdapterBank:
     """Several adapters behind one set of LoRA slots, switchable mid-episode (e.g. per chunk, from program()).
 
         bank = AdapterBank(ctx.policy, targets=("q_proj", "v_proj"), where="expert", rank=8)   # in setup(ctx)
-        bank.add("drawer", "library/tools/adapters/assets/drawer.pt", key=mean_activation_vector)            # retrieval key (optional)
+        bank.add("drawer", "my_adapter.pt", key=mean_activation_vector)            # retrieval key (optional)
         bank.use(bank.retrieve(current_activation))   # or bank.use("drawer") / bank.off()
         bank.close()                                  # in on_end: base model restored
     Switching copies the adapter's A, B into the slots (microseconds); off() zeroes B (exactly the base model).

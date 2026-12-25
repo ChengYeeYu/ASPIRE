@@ -1,0 +1,16 @@
+{
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "permission_mode": "auto",
+  "agent_minutes": 90,
+  "zero_shot_minutes": 30,
+  "lesson_minutes": 20,
+  "merge_minutes": 45,
+  "practice_episodes": "0-9",
+  "heldout_episodes": "20-49",
+  "good_enough": 9,
+  "max_fixes": {"ablation": 5, "heldout": 3},
+  "checkpoints": {"ablation": [0, 1, 3, 5], "heldout": [0, 1, 3]},
+  "episode_timeout_s": 900,
+  "off_limits": ["github.com/jmCabrillana", "github.com/ChengYeeYu", "raw.githubusercontent.com/jmCabrillana", "raw.githubusercontent.com/ChengYeeYu"]
+}
