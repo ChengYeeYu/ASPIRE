@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import tarfile
@@ -36,16 +37,30 @@ def fill(name: str, **values) -> str:
 
 
 def hide_original_wording(library: Path, suite: str, task: int) -> int:
-    """Reworded-instruction tasks: remove the task's own trained wording from this session's copy of the library."""
+    """Reworded-instruction tasks: remove what tells the task's own trained wording from this session's copy of the library:
+    the wording itself, and every entry recorded for this very task (near-copies of the wording, results of rewriting it)."""
     table = library / "tools" / "language" / "assets" / "trained_instructions.json"
     if not suite.endswith("_lan") or not table.exists():
         return 0
-    wording, n = json.loads(table.read_text())[suite[: -len("_lan")]][task], 0
+    base = suite[: -len("_lan")]
+    wording, n = json.loads(table.read_text())[base][task], 0
+    mark = re.compile(r'\[\\*"' + re.escape(base) + r'(_lan)?\\*",\s*' + str(task) + r"\]|" + r'\\*"' + re.escape(base) + r'(_lan)?\\*",\s*' + str(task) + r"\s*\]")
+
+    def without(x):
+        if isinstance(x, dict):
+            return {k: without(v) for k, v in x.items() if not mark.search(k)}
+        if isinstance(x, list):
+            return [without(v) for v in x if not (isinstance(v, list) and mark.search(json.dumps(v)) and not any(isinstance(i, (list, dict)) for i in v))]
+        return x
+
     for p in files(library):
         if p.suffix in (".json", ".jsonl", ".md", ".py", ".txt"):
-            text = p.read_text(errors="surrogateescape")
-            if wording in text:
-                p.write_text(text.replace(wording, "hidden"), errors="surrogateescape")
+            text = new = p.read_text(errors="surrogateescape")
+            if p.suffix == ".json" and mark.search(text):
+                new = json.dumps(without(json.loads(text)), indent=1, ensure_ascii=False)
+            new = new.replace(wording, "hidden")
+            if new != text:
+                p.write_text(new, errors="surrogateescape")
                 n += 1
     return n
 
