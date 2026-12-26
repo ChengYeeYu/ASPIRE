@@ -4,7 +4,6 @@ Held-out results and the no-library arm are not shown to the agent.   python scr
 
 import argparse
 import json
-import py_compile
 import shutil
 import sys
 import uuid
@@ -64,9 +63,9 @@ def main() -> int:
     for k in added + changed:
         if k.endswith(".py"):
             try:
-                py_compile.compile(str(work / "library" / k), cfile="/dev/null", doraise=True)
-            except py_compile.PyCompileError as err:
-                broken.append(f"{k}: {err.msg.strip().splitlines()[-1]}")
+                compile(after[k], k, "exec")
+            except (SyntaxError, ValueError) as err:
+                broken.append(f"{k}: {err}")
     write_json(base / "changes.json", {"removed": removed, "added": added, "changed": changed, "broken": broken})
     print(json.dumps({"removed": removed, "added": added, "changed": changed, "broken": broken}, indent=1))
     if removed or broken or not (added or changed):
